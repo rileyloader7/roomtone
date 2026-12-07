@@ -162,7 +162,7 @@ def build_release(tag: str, repository: str) -> None:
                 raise ValueError("The built app has unexpected update or version settings.")
             if info["CFBundleIdentifier"] != BUNDLE_ID:
                 raise ValueError("Update the release script's BUNDLE_ID when deliberately changing the app identity.")
-            run(["lipo", "-verify_arch", "arm64", "x86_64", str(app / "Contents/MacOS/Roomtone")])
+            run(["lipo", str(app / "Contents/MacOS/Roomtone"), "-verify_arch", "arm64", "x86_64"])
             framework = app / "Contents/Frameworks/Sparkle.framework/Versions/B"
             for relative in ["XPCServices/Installer.xpc", "XPCServices/Downloader.xpc", "Autoupdate", "Updater.app"]:
                 arguments = ["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime"]
