@@ -10,6 +10,8 @@ The original controller build (then named Sono) passed 36 tests, built for Apple
 
 Release credentials are configured in the repository’s encrypted `release` environment. A local universal Roomtone 0.1.0 build and all nested Sparkle components passed Developer ID signing and strict signature verification. Its Apple notarization submission is pending; the release workflow requires Apple acceptance, stapling, Gatekeeper verification, and an independently verified Sparkle signature before publishing.
 
+The [0.1.1 release run](https://github.com/rileyloader7/roomtone/actions/runs/47802237458) passed all automated tests, the universal build, and Developer ID signing, and submitted the app to Apple. Apple still reports `In Progress` as of 7 December 2026. No public binary or update feed has been published yet. The 0.1.0 attempt failed during CI signing; 0.1.1 fixes keychain discovery and preserves signing diagnostics. Consult the linked run for the subsequent notarization/publication result.
+
 The suite covers:
 
 - SSDP message construction and case-insensitive response parsing; malformed locations and manual IP rejection.
