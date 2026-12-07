@@ -4,9 +4,11 @@ import RoomtoneCore
 
 struct RoomtonePopover: View {
     @Bindable var store: RoomtoneStore
+    var keyboard: KeyboardControls
     @EnvironmentObject private var updates: SoftwareUpdates
+    @Environment(\.openSettings) private var openSettings
     @State private var page: Page = .main
-    enum Page { case main, group, audio, manual, about }
+    enum Page { case main, group, audio, manual, about, savedGroups, timer }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,6 +27,8 @@ struct RoomtonePopover: View {
                 case .audio: AudioSettingsView(store: store)
                 case .manual: ManualConnectionView(store: store) { page = .main }
                 case .about: about
+                case .savedGroups: SavedGroupsPopover(store: store, keyboard: keyboard) { page = .main }
+                case .timer: SleepTimerView(store: store)
                 case .main: EmptyView()
                 }
             }
@@ -49,7 +53,7 @@ struct RoomtonePopover: View {
         }
     }
     private var pageTitle: String {
-        switch page { case .main: "Sound"; case .group: "Group Speakers"; case .audio: "Audio Settings"; case .manual: "Connect a Speaker"; case .about: "About Roomtone" }
+        switch page { case .main: "Sound"; case .group: "Group Speakers"; case .audio: "Audio Settings"; case .manual: "Connect a Speaker"; case .about: "About Roomtone"; case .savedGroups: "Saved Groups"; case .timer: "Sleep Timer" }
     }
     private var main: some View {
         VStack(alignment: .leading, spacing: 11) {
@@ -76,7 +80,7 @@ struct RoomtonePopover: View {
                 Divider()
                 ScrollView {
                     VStack(spacing: 2) {
-                        ForEach(store.household.rooms) { room in
+                        ForEach(store.orderedRooms) { room in
                             Button { store.select(room) } label: {
                                 HStack(spacing: 10) {
                                     Image(systemName: room.symbol).font(.system(size: 20)).frame(width: 28)
@@ -86,6 +90,9 @@ struct RoomtonePopover: View {
                                         Text(room.isReachable ? room.model : "Unavailable").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                     }
                                     Spacer(minLength: 2)
+                                    if store.preferences.favoritesEnabled && store.preferences.favoriteRoomIDs.contains(room.id) {
+                                        Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(.secondary).accessibilityLabel("Favorite")
+                                    }
                                     if room.id == store.selectedID { Image(systemName: "checkmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.accentColor) }
                                     else if store.currentMembers.contains(where: { $0.id == room.id }) { Image(systemName: "link").font(.caption).foregroundStyle(.tertiary) }
                                 }
@@ -97,6 +104,11 @@ struct RoomtonePopover: View {
                             .accessibilityLabel("\(room.name), \(room.model)")
                             .accessibilityAddTraits(room.id == store.selectedID ? .isSelected : [])
                             .help("\(room.name) · \(room.baseURL.host ?? "")")
+                            .contextMenu {
+                                if store.preferences.favoritesEnabled {
+                                    Button(store.preferences.favoriteRoomIDs.contains(room.id) ? "Remove from Favorites" : "Add to Favorites", systemImage: "star") { store.toggleFavorite(room.id) }
+                                }
+                            }
                         }
                     }
                 }
@@ -106,6 +118,12 @@ struct RoomtonePopover: View {
                 VStack(spacing: 2) {
                     navigationButton("Group Speakers…", symbol: "hifispeaker.2") { page = .group }
                     navigationButton("Audio Settings…", symbol: "slider.horizontal.3") { page = .audio }
+                    if store.preferences.savedGroupsEnabled {
+                        navigationButton("Saved Groups…", symbol: "bookmark") { page = .savedGroups }
+                    }
+                    if store.preferences.sleepTimerEnabled || store.sleepDeadline != nil {
+                        navigationButton(store.sleepDeadline == nil ? "Sleep Timer…" : "Sleep Timer Is On…", symbol: "moon.zzz") { page = .timer }
+                    }
                 }.disabled(!store.isConnected || store.isBusy)
             }
         }
@@ -165,9 +183,7 @@ struct RoomtonePopover: View {
     }
     private var settings: some View {
         Menu {
-            Toggle("Launch at Login", isOn: Binding(get: { store.launchAtLogin }, set: { store.setLaunchAtLogin($0) }))
-            if store.loginNeedsApproval { Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() } }
-            Toggle("Remember Last Selected Room", isOn: $store.rememberRoom)
+            Button("Settings…") { NSApplication.shared.activate(ignoringOtherApps: true); openSettings() }.keyboardShortcut(",")
             Divider()
             Button("Rediscover Speakers") { Task { await store.rediscover() } }.disabled(store.isDiscovering || store.isBusy)
             Button("Connect by IP Address…") { page = .manual }
@@ -223,5 +239,8 @@ struct GroupVolumeView: View {
 }
 
 #if DEBUG
-#Preview("Roomtone") { RoomtonePopover(store: RoomtoneStore.preview()).environmentObject(SoftwareUpdates(preview: true)) }
+#Preview("Roomtone") {
+    let store = RoomtoneStore.preview()
+    RoomtonePopover(store: store, keyboard: KeyboardControls(store: store)).environmentObject(SoftwareUpdates(preview: true))
+}
 #endif

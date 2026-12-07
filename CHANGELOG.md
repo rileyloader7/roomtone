@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 — 2026-12-08
+
+- Added a native Settings window with independently configurable features.
+- Added opt-in global keyboard shortcuts, per-action recording, conflict reporting, a target room, and adjustable volume steps.
+- Added opt-in macOS Now Playing media-key controls for play/pause and track skipping.
+- Added saved speaker groups with editable membership, playback room, optional room volumes, and optional keyboard shortcuts.
+- Added Apple Shortcuts actions and Siri phrases for playback, group volume, mute, saved groups, and sleep timers, with master and per-category permissions.
+- Added speaker-side sleep timers, custom durations, remaining time, and cancellation.
+- Added favorite rooms and persistent custom ordering.
+- Added 17 automated tests and built-artifact App Intents metadata verification. Hardware, Siri invocation, media-key arbitration, and live update-installation checks remain unperformed.
+- Extended the notarization wait to 90 minutes after the previous release exceeded its 30-minute wait.
+
 ## 0.1.1 — 2026-12-07
 
 - Make the temporary signing keychain discoverable on clean build runners and restore the original search list afterward.

@@ -138,4 +138,11 @@ public protocol SonosProvider: Sendable {
     func audioSettings(for room: Speaker) async throws -> AudioSettings
     func setAudio(_ setting: AudioSetting, value: Int, settings: AudioSettings, on room: Speaker) async throws
     func regroup(household: Household, anchor: Speaker, memberIDs: Set<String>) async throws
+    func sleepTimer(for coordinator: Speaker) async throws -> SleepTimerState
+    func setSleepTimer(seconds: Int?, on coordinator: Speaker) async throws
+}
+
+public extension SonosProvider {
+    func sleepTimer(for coordinator: Speaker) async throws -> SleepTimerState { .unsupported }
+    func setSleepTimer(seconds: Int?, on coordinator: Speaker) async throws { throw ControlError.unsupported }
 }

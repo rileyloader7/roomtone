@@ -14,6 +14,15 @@ actor MockSonosProvider: SonosProvider {
     private var state = initialPlayback
     private var volumes = ["living": 36, "kitchen": 28, "bedroom": 20]
     private var settings = AudioSettings(values: [.bass: 2, .treble: 0, .loudness: 1, .nightSound: 0, .speechEnhancement: 1])
+    private var timerDeadline: Date?
+    func sleepTimer(for coordinator: Speaker) async throws -> SleepTimerState {
+        guard let timerDeadline else { return .inactive }
+        let seconds = max(0, Int(timerDeadline.timeIntervalSinceNow))
+        return seconds == 0 ? .inactive : .active(seconds: seconds)
+    }
+    func setSleepTimer(seconds: Int?, on coordinator: Speaker) async throws {
+        timerDeadline = seconds.map { Date().addingTimeInterval(Double($0)) }
+    }
     func discover(manualHosts: [String]) async throws -> Household { household }
     func refreshTopology(from household: Household) async throws -> Household { self.household }
     func playback(for coordinator: Speaker) async throws -> Playback { state }

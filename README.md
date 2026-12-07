@@ -44,7 +44,13 @@ open .build/xcode/Build/Products/Debug/Roomtone.app
 - **Group Speakers** changes group membership when you press **Done**. Individual room and group volume changes apply immediately. At least one room must remain selected. Moving a room away from an existing group preserves the session of rooms left behind where Sonos supports coordinator delegation.
 - **Audio Settings** controls the selected room, rather than its group coordinator. Bass, treble, and loudness are probed individually. Home theater models are additionally probed for Night Sound and Speech Enhancement. Newer speakers use `SpeechEnhanceEnabled` when available; older models use `DialogLevel`.
 - **Reset Equaliser** sets supported bass/treble controls to zero and loudness to on. It leaves Night Sound and Speech Enhancement as they are.
-- The small settings menu includes Launch at Login, Remember Last Selected Room, Rediscover Speakers, Connect by IP Address, Local Network Settings, About, and Quit.
+- **Settings…** opens a native window for General, Controls, Rooms, Groups, and Shortcuts & Siri. Launch at Login, remembered room selection, and automatic updates are configurable there. The small menu also includes rediscovery, manual IP connection, Local Network Settings, About, and Quit.
+- **Keyboard shortcuts** are opt-in and configurable per action. Choose a fixed room or the selected room, record combinations, and set the volume step. Saved groups can have their own shortcut.
+- **Media keys** are opt-in and use macOS Now Playing for the selected room. macOS chooses the active media app. Play/pause and each skip direction can be enabled separately; system volume keys continue to control the Mac. No Accessibility or Input Monitoring permission is requested.
+- **Saved Groups** recalls a set of rooms using the saved playback room’s session. Keep current volumes or explicitly restore saved per-room levels. Saving/editing a preset never changes the speakers. Unavailable rooms prevent the apply operation before grouping begins.
+- **Sleep Timer** configures a timer on the Sonos group coordinator for 1–1439 minutes. It keeps working when Roomtone quits or the Mac sleeps. You can replace or cancel it and customize the default duration.
+- **Favorites and ordering** use stable room identifiers. Star rooms in their context menu or Settings, then move them with the accessible arrow buttons. Either ordering option can be disabled without losing its saved choices.
+- **Apple Shortcuts and Siri** expose six native actions. They are disabled by default; enable the master switch and allowed action categories in Settings. Actions remain listed when disabled but reject execution. See the [customization guide](Documentation/Customization.md) for setup, examples, and limitations.
 
 ## Discovery and recovery
 
@@ -77,7 +83,7 @@ open .build/xcode/Build/Products/Debug/Roomtone.app --args --mock
 open .build/xcode/Build/Products/Debug/Roomtone.app --args --mock --dark
 ```
 
-First quit any running copy of Roomtone. Alternatively add `--mock` in Xcode’s **Edit Scheme → Run → Arguments**. The development popover says **Preview**, uses an isolated preferences domain, and never scans or contacts speakers. Release builds compile the mock provider out and ignore these arguments.
+First quit any running copy of Roomtone. Alternatively add `--mock` in Xcode’s **Edit Scheme → Run → Arguments**. The development popover says **Preview**, uses an isolated preferences domain, and never scans or contacts speakers. Global hotkeys, Now Playing registration, login-item changes, and automatic updates are suppressed in mock mode. Release builds compile the mock provider out and ignore these arguments.
 
 ## Test
 

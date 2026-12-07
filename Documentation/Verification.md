@@ -1,16 +1,16 @@
 # Verification
 
-Date: 7 December 2026. Build environment: Xcode 27.2, Swift 6.4.2, macOS SDK 27.2. Deployment target: macOS 14.
+Date: 8 December 2026. Build environment: Xcode 27.2, Swift 6.4.2, macOS SDK 27.2. Deployment target: macOS 14.
 
 ## Automated checks
 
-**Roomtone checks:** 39 tests across 5 suites passed through both Swift Package Manager and the shared Xcode scheme with Sparkle 2.10.1. The Debug app build succeeded. Ten Python release-tool tests passed, covering version ordering, publication guards, appcast XML, keys, repository names, private-file permissions, and restoration of the keychain search list after a signing setup failure. The real Sparkle signing tool signed a disposable fixture; independent CryptoKit verification accepted it and rejected a tampered copy.
+**Roomtone 0.2.0 checks:** 56 tests across 8 suites passed through both Swift Package Manager and the shared Xcode scheme with Sparkle 2.10.1. Debug and universal Release builds succeeded. The built Release artifact contains six App Intents, optional room parameters, both entity queries, and four Siri App Shortcuts; `Scripts/verify-intents.py` checks that metadata without launching the app or executing an action. Ten Python release-tool tests passed, covering version ordering, publication guards, appcast XML, keys, repository names, private-file permissions, and restoration of the keychain search list after a signing setup failure. Earlier validation used the real Sparkle signing tool on a disposable fixture; independent CryptoKit verification accepted it and rejected a tampered copy.
 
 The original controller build (then named Sono) passed 36 tests, built for Apple silicon and Intel, and passed ad hoc code-signature verification. The renamed Roomtone Release app also built successfully for both `arm64` and `x86_64`, with Sparkle and third-party licence notices embedded. GitHub Actions repeats the tests and universal build on its hosted macOS runner; current results appear in the repository’s Actions tab.
 
-Release credentials are configured in the repository’s encrypted `release` environment. A local universal Roomtone 0.1.0 build and all nested Sparkle components passed Developer ID signing and strict signature verification. Its Apple notarization submission is pending; the release workflow requires Apple acceptance, stapling, Gatekeeper verification, and an independently verified Sparkle signature before publishing.
+Release credentials are configured in the repository’s encrypted `release` environment. A local universal Roomtone 0.1.0 build and all nested Sparkle components passed Developer ID signing and strict signature verification. Apple accepted that local app, and stapling and Gatekeeper verification succeeded. The release workflow requires Apple acceptance, stapling, Gatekeeper verification, and an independently verified Sparkle signature before publishing each version.
 
-The [0.1.1 release run](https://github.com/rileyloader7/roomtone/actions/runs/47802237458) passed all automated tests, the universal build, and Developer ID signing, and submitted the app to Apple. Apple still reports `In Progress` as of 7 December 2026. No public binary or update feed has been published yet. The 0.1.0 attempt failed during CI signing; 0.1.1 fixes keychain discovery and preserves signing diagnostics. Consult the linked run for the subsequent notarization/publication result.
+The [0.1.1 release run](https://github.com/rileyloader7/roomtone/actions/runs/47802237458) passed all automated tests, the universal build, and Developer ID signing, but timed out after waiting 30 minutes for Apple and did not publish. The 0.1.0 attempt failed during CI signing; 0.1.1 fixed keychain discovery and preserved signing diagnostics. The 0.2.0 workflow permits a 90-minute notarization wait within a 120-minute release job. Consult [Actions](https://github.com/rileyloader7/roomtone/actions/workflows/release.yml) and [Releases](https://github.com/rileyloader7/roomtone/releases) for subsequent publication results; local compile success alone does not imply publication.
 
 The suite covers:
 
@@ -22,10 +22,16 @@ The suite covers:
 - Group membership plans, removing a coordinator, moving an entire group, preserving other groups, cross-household rejection, and refusing stale topology.
 - Production-provider grouping and ungrouping through a simulated SOAP speaker, including observed-topology confirmation after writes.
 - Rapid slider input coalescing, final-value delivery, serialized writes, error reporting, and recovery on a later write.
+- Preference migration/round trips, corrupt-data fallback, favorites/custom ordering, shortcut validation/conflicts, and master/category automation switches.
+- Shared shortcut command routing, group-volume snapshot sequencing, and refusal of unsupported TV actions or invalid volume values.
+- Saved-group validation before writes, unavailable rooms, topology-confirmed volume restoration, failure before restoration, and preserving levels when restoration is disabled.
+- Sleep-timer SOAP, coordinator routing, cancellation, supported/unsupported capability responses, and malformed duration rejection.
 
 All automated tests use fixtures or simulated transport. They do not transmit playback or grouping commands to physical speakers.
 
 ## Native interface checks
+
+The 0.2.0 Settings, shortcut recorder, saved-group editor, timer view, and favorite-room controls compiled in Debug and Release. They have **not been launched for interactive testing** in this session. Siri recognition, Shortcuts execution in the installed app, global hotkey delivery/conflicts with other apps, and macOS media-key arbitration remain unverified. No physical-speaker or live update-installation tests were performed, as requested by the maintainer.
 
 The original controller Debug app (before the Roomtone/Sparkle change) was launched with its separate mock provider. Verified through the running macOS interface:
 
@@ -62,6 +68,12 @@ Physical Sonos testing was **not performed** in this session. The following requ
 | Event fallback | Block incoming callbacks temporarily using an existing test firewall setup; confirm polling still updates. Restore the original configuration afterward. |
 | Network recovery | Change speaker DHCP IP, disconnect/reconnect Wi-Fi, and unplug a speaker. Confirm stable UUID selection and eventual recovery. |
 | Sleep/wake | Sleep and wake the Mac, then confirm discovery and event subscriptions recover. |
+| Custom keyboard controls | Enable, record, clear and change shortcuts; check cross-app conflicts, fixed/selected-room targets, volume steps, disabled actions and saved-group shortcuts. Disable the master switch and confirm registrations are removed. |
+| Media keys | Enable with Sonos music playing; test macOS Now Playing, each action toggle, another media app taking focus, and disconnect recovery. Check that Mac volume keys remain unchanged and disabling Roomtone clears its Now Playing state. |
+| Saved groups | Save/edit without changing speakers; apply with and without saved levels. Rename a room, change IP, disconnect a member, and interrupt an apply to verify explicit failures and actual-state refresh. |
+| Shortcuts and Siri | Install one signed copy, enable allowed categories, check room/group entity choices, invoke each action, try Siri phrases, and repeat with each switch off. Verify disabled/unavailable actions report errors rather than success. |
+| Sleep timers | Set/replace/cancel; compare remaining time with Sonos; quit Roomtone and sleep the Mac. Set a timer externally, then regroup and check coordinator ownership. Verify active cancellation remains accessible when timer visibility is disabled. |
+| Favorites and ordering | Star/reorder, restart, rename rooms, disconnect/reconnect, and discover a new room. Toggle each ordering feature off/on and confirm saved choices persist. |
 | Launch at Login | Install a development-signed app, enable launch at login, approve Login Items if needed, then log out/in. Roomtone should reappear only in the menu bar. |
 | Accessibility/appearance | Use VoiceOver, keyboard focus, system light/dark appearances, Increase Contrast, and Reduce Transparency. Check long names and a large household. |
 

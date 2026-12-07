@@ -102,6 +102,17 @@ public actor SonosClient: SonosProvider {
     public func command(_ command: PlaybackCommand, on coordinator: Speaker) async throws {
         try await soap.call(coordinator, .transport, command.rawValue, instance + (command == .play ? [("Speed", "1")] : []))
     }
+    public func sleepTimer(for coordinator: Speaker) async throws -> SleepTimerState {
+        do {
+            let response = try await soap.call(coordinator, .transport, "GetRemainingSleepTimerDuration", instance)
+            guard response.first("RemainingSleepTimerDuration") != nil else { throw SonosError.invalidXML }
+            return try SleepTimerState.parse(response.value("RemainingSleepTimerDuration"))
+        } catch SonosError.soap(let code, _) where [401, 501, 600].contains(code) { return .unsupported }
+    }
+    public func setSleepTimer(seconds: Int?, on coordinator: Speaker) async throws {
+        let duration = try SleepTimerState.duration(seconds)
+        try await soap.call(coordinator, .transport, "ConfigureSleepTimer", instance + [("NewSleepTimerDuration", duration)])
+    }
     public func snapshotGroupVolume(on coordinator: Speaker) async throws {
         try await soap.call(coordinator, .groupRendering, "SnapshotGroupVolume", instance)
     }

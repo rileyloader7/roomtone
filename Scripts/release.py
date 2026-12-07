@@ -182,7 +182,7 @@ def build_release(tag: str, repository: str) -> None:
             print("Universal app and nested Sparkle signatures verified. Submitting to Apple.", flush=True)
             submission = signing / "notarize.zip"
             run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(app), str(submission)])
-            result = json.loads(run(["xcrun", "notarytool", "submit", str(submission), "--key", str(apple_key), "--key-id", os.environ["APPLE_API_KEY_ID"], "--issuer", os.environ["APPLE_API_ISSUER_ID"], "--wait", "--timeout", "30m", "--output-format", "json"], capture=True))
+            result = json.loads(run(["xcrun", "notarytool", "submit", str(submission), "--key", str(apple_key), "--key-id", os.environ["APPLE_API_KEY_ID"], "--issuer", os.environ["APPLE_API_ISSUER_ID"], "--wait", "--timeout", "90m", "--output-format", "json"], capture=True))
             if result.get("status") != "Accepted":
                 raise RuntimeError("Apple did not accept the notarization submission.")
             run(["xcrun", "stapler", "staple", str(app)])

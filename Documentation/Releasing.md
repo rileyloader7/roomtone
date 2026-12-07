@@ -65,6 +65,8 @@ git push origin v0.1.0
 
 The workflow runs tests and a universal build, validates that the tag belongs to the default branch, imports the certificate into a temporary keychain, signs the nested Sparkle components and app, notarizes and staples it, then verifies Gatekeeper acceptance. It signs the final ZIP with Sparkle and independently checks that signature against the public key embedded in the app. A draft release receives the ZIP, appcast, checksum, and licence before being published as latest. A failed build does not publish a partial update feed.
 
+The app build also verifies embedded Shortcuts/Siri metadata without executing actions. Notarization may take longer for a new developer account or during Apple delays; the workflow waits up to 90 minutes in a 120-minute release job. A timeout does not publish an unnotarized app. Check the failed job before retrying.
+
 To retry a failed unpublished version, run **Actions → Signed release → Run workflow** on `main` and supply the existing tag. A public release cannot be overwritten by the script; publish a new patch version instead. Never delete and reuse a public version tag. If a bad version shipped, publish a higher version containing the fix or reverted code.
 
 ## Update validation before wider distribution

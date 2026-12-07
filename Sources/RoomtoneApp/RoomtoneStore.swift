@@ -5,7 +5,7 @@ import ServiceManagement
 import RoomtoneCore
 
 @MainActor @Observable final class RoomtoneStore {
-    var household = Household()
+    var household = Household() { didSet { cacheRooms() } }
     var selectedID: String?
     var playback = Playback()
     var audio = AudioSettings()
@@ -18,6 +18,16 @@ import RoomtoneCore
     var isVisible = false
     var isShowingGroups = false
     var isShowingAudio = false
+    var preferences: RoomtonePreferences {
+        didSet {
+            PreferencesStorage.save(preferences, to: defaults)
+            if preferences.groups != oldValue.groups && !isMock { RoomtoneShortcuts.updateAppShortcutParameters() }
+        }
+    }
+    var sleepTimer: SleepTimerState = .inactive
+    var sleepDeadline: Date?
+    var isLoadingTimer = false
+    var cachedRooms: [CachedRoom]
     var rememberRoom: Bool { didSet { defaults.set(rememberRoom, forKey: "rememberRoom"); persistSelection() } }
     var launchAtLogin = SMAppService.mainApp.status == .enabled
     var loginNeedsApproval = SMAppService.mainApp.status == .requiresApproval
@@ -37,6 +47,7 @@ import RoomtoneCore
     @ObservationIgnored private var lastDiscovery = Date.distantPast
     @ObservationIgnored private var lastTopology = Date.distantPast
     @ObservationIgnored private var lastAudio = Date.distantPast
+    @ObservationIgnored private var lastTimer = Date.distantPast
     @ObservationIgnored private var volumeRevision: UInt64 = 0
     @ObservationIgnored private var selectionRevision: UInt64 = 0
     @ObservationIgnored private var writers: [String: LatestValueWriter] = [:]
@@ -48,8 +59,11 @@ import RoomtoneCore
         self.provider = provider; self.defaults = defaults; self.isMock = isMock
         events = isMock ? nil : SonosEvents()
         rememberRoom = defaults.object(forKey: "rememberRoom") as? Bool ?? true
+        preferences = PreferencesStorage.load(from: defaults)
+        cachedRooms = PreferencesStorage.rooms(from: defaults)
         selectedID = rememberRoom ? defaults.string(forKey: "selectedRoom") : nil
     }
+    var orderedRooms: [Speaker] { preferences.ordered(household.rooms) }
     var selectedRoom: Speaker? { household.rooms.first { $0.id == selectedID } }
     var coordinator: Speaker? { selectedRoom.flatMap { try? household.coordinator(for: $0) } }
     var currentMembers: [Speaker] { selectedRoom.map { household.members(of: $0) } ?? [] }
@@ -59,6 +73,14 @@ import RoomtoneCore
     }
     var hasPendingWrites: Bool { writers.values.contains { $0.isBusy } }
     private var manualHosts: [String] { defaults.stringArray(forKey: "manualHosts") ?? [] }
+
+    private func cacheRooms() {
+        let fresh = household.rooms.map(CachedRoom.init)
+        guard !fresh.isEmpty, fresh != cachedRooms else { return }
+        cachedRooms = fresh
+        PreferencesStorage.saveRooms(household.rooms, to: defaults)
+        if !isMock { RoomtoneShortcuts.updateAppShortcutParameters() }
+    }
 
     func start() {
         guard !started else { return }; started = true
@@ -123,8 +145,9 @@ import RoomtoneCore
 
     private func reconcileSelection() {
         if selectedRoom == nil {
-            selectedID = household.rooms.first(where: \.isReachable)?.id ?? household.rooms.first?.id
+            selectedID = orderedRooms.first(where: \.isReachable)?.id ?? orderedRooms.first?.id
             selectionRevision &+= 1; playback = Playback(); roomVolumes = [:]; audio = AudioSettings()
+            resetTimer()
         }
         persistSelection()
     }
@@ -136,6 +159,7 @@ import RoomtoneCore
         guard !isBusy, selectedID != room.id else { return }
         selectedID = room.id; selectionRevision &+= 1; playback = Playback(); audio = AudioSettings()
         groupGesture = nil; groupEditing = false; isConnected = false; eventSignature = ""
+        resetTimer()
         persistSelection()
         Task { await refresh() }
     }
@@ -161,6 +185,7 @@ import RoomtoneCore
             updateEvents(room: room, coordinator: coordinator)
             if isShowingGroups { await refreshRoomVolumes() }
             if isShowingAudio && Date().timeIntervalSince(lastAudio) > 5 && !hasPendingWrites { await loadAudio() }
+            if (preferences.sleepTimerEnabled || sleepDeadline != nil) && Date().timeIntervalSince(lastTimer) > 15 { await loadSleepTimer() }
         } catch is CancellationError { }
         catch { isConnected = false; errorMessage = error.localizedDescription; eventSignature = "" }
     }
@@ -197,7 +222,7 @@ import RoomtoneCore
         }
     }
     func toggleMute() {
-        guard isConnected, !mutePending, let coordinator else { return }
+        guard isConnected, !isBusy, !mutePending, let coordinator else { return }
         let desired = !playback.muted; playback.muted = desired; mutePending = true
         Task {
             do { try await provider.setGroupMute(desired, on: coordinator) }
@@ -219,7 +244,7 @@ import RoomtoneCore
         }
     }
     func setGroupVolume(_ value: Double) {
-        guard isConnected, let coordinator else { return }
+        guard isConnected, !isBusy, let coordinator else { return }
         let level = Int(value.rounded()); playback.volume = level; volumeRevision &+= 1
         let key = "group:\(coordinator.id)"
         if groupGesture == nil { groupGesture = GroupVolumeGesture(provider: provider, coordinator: coordinator) }
@@ -235,6 +260,7 @@ import RoomtoneCore
         writers[key]?.submit(level)
     }
     func setRoomVolume(_ value: Double, room: Speaker) {
+        guard !isBusy, room.isReachable else { return }
         let level = Int(value.rounded()); roomVolumes[room.id] = level; volumeRevision &+= 1
         let key = "room:\(room.id)"
         if writers[key]?.isBusy != true {
@@ -282,7 +308,7 @@ import RoomtoneCore
         } catch { errorMessage = error.localizedDescription }
     }
     func setAudio(_ setting: AudioSetting, value: Int) {
-        guard let room = selectedRoom, audio.values[setting] != nil else { return }
+        guard !isBusy, let room = selectedRoom, audio.values[setting] != nil else { return }
         audio.values[setting] = value
         volumeRevision &+= 1
         let key = "audio:\(room.id):\(setting.rawValue)"
@@ -306,12 +332,119 @@ import RoomtoneCore
         isBusy = false; await loadAudio()
     }
     func setLaunchAtLogin(_ enabled: Bool) {
+        guard !isMock else { launchAtLogin = enabled; return }
         do {
             if enabled { try SMAppService.mainApp.register() }
             else { try SMAppService.mainApp.unregister() }
         } catch { errorMessage = "Couldn’t update Launch at Login: \(error.localizedDescription)" }
         launchAtLogin = SMAppService.mainApp.status == .enabled
         loginNeedsApproval = SMAppService.mainApp.status == .requiresApproval
+    }
+
+    func toggleFavorite(_ id: String) {
+        if preferences.favoriteRoomIDs.contains(id) { preferences.favoriteRoomIDs.removeAll { $0 == id } }
+        else { preferences.favoriteRoomIDs.append(id) }
+    }
+    func moveRoom(_ id: String, by offset: Int) {
+        var ids = orderedRooms.map(\.id)
+        guard let index = ids.firstIndex(of: id), ids.indices.contains(index + offset) else { return }
+        ids.swapAt(index, index + offset)
+        preferences.roomOrder = ids + preferences.roomOrder.filter { !ids.contains($0) }
+    }
+    func savePreset(_ preset: SavedGroup) throws {
+        try preset.validate()
+        if let shortcut = preset.shortcut, preferences.shortcutConflict(shortcut, groupID: preset.id) != nil { throw ControlError.invalidPreset }
+        if let index = preferences.groups.firstIndex(where: { $0.id == preset.id }) { preferences.groups[index] = preset }
+        else { preferences.groups.append(preset) }
+    }
+    func draftGroup() -> SavedGroup? {
+        guard let room = selectedRoom else { return nil }
+        let members = currentMembers
+        return SavedGroup(name: "", householdID: room.householdID, anchorID: room.id,
+                          memberIDs: members.map(\.id), roomNames: Dictionary(uniqueKeysWithValues: members.map { ($0.id, $0.name) }))
+    }
+
+    /// Every shortcut awaits the actual write. A failed or disabled action must
+    /// never be reported to Siri as successful. Topology is refreshed before routing.
+    func execute(_ request: RoomRequest, roomID: String? = nil, automation: Bool = false) async throws {
+        if automation && !preferences.allowsAutomation(request.category) { throw ControlError.disabled }
+        if case .sleepTimer(let seconds) = request, seconds != nil, !preferences.sleepTimerEnabled { throw ControlError.disabled }
+        guard !isBusy else { throw ControlError.busy }
+        isBusy = true
+        do {
+            try await prepareControl()
+            let wanted = roomID ?? selectedID
+            guard let room = household.rooms.first(where: { $0.id == wanted }) else {
+                throw ControlError.missingRoom(cachedRooms.first(where: { $0.id == wanted })?.name ?? "The selected room")
+            }
+            try await RoomControl.execute(request, room: room, household: household, provider: provider)
+            lastTimer = .distantPast
+            isBusy = false
+            await refresh()
+        } catch {
+            isBusy = false; errorMessage = error.localizedDescription
+            await refresh(forceTopology: true)
+            throw error
+        }
+    }
+
+    func applyPreset(_ id: UUID, automation: Bool = false) async throws {
+        guard preferences.savedGroupsEnabled, !automation || preferences.allowsAutomation(.groups) else { throw ControlError.disabled }
+        guard let preset = preferences.groups.first(where: { $0.id == id }) else { throw ControlError.invalidPreset }
+        guard !isBusy else { throw ControlError.busy }
+        isBusy = true
+        do {
+            try await prepareControl()
+            household = try await RoomControl.apply(preset, household: household, provider: provider)
+            selectedID = preset.anchorID; selectionRevision &+= 1; persistSelection(); resetTimer()
+            isBusy = false; eventSignature = ""
+            await refresh(forceTopology: true)
+        } catch {
+            isBusy = false; errorMessage = "\(error.localizedDescription) Rooms will refresh to their actual state."
+            await refresh(forceTopology: true)
+            throw error
+        }
+    }
+
+    private func prepareControl() async throws {
+        // Let any read already in flight finish before resolving fresh endpoints.
+        while refreshing || isDiscovering || mutePending { try await Task.sleep(for: .milliseconds(30)) }
+        for writer in writers.values { await writer.finish() }
+        groupGesture = nil; groupEditing = false
+        if household.rooms.isEmpty { household = try await provider.discover(manualHosts: manualHosts); reconcileSelection() }
+        else { household = try await provider.refreshTopology(from: household) }
+        lastTopology = Date()
+        try Task.checkCancellation()
+    }
+
+    func performKeyboard(_ action: ControlAction, mediaKey: Bool = false) async {
+        guard mediaKey ? preferences.mediaKeysEnabled : preferences.keyboardEnabled else { return }
+        let request: RoomRequest
+        switch action {
+        case .playPause: request = .togglePlayback
+        case .previous: request = .command(.previous)
+        case .next: request = .command(.next)
+        case .mute: request = .toggleMute
+        case .volumeDown: request = .volumeChange(-preferences.volumeStep)
+        case .volumeUp: request = .volumeChange(preferences.volumeStep)
+        }
+        do { try await execute(request, roomID: mediaKey ? nil : preferences.keyboardRoomID) }
+        catch { errorMessage = error.localizedDescription }
+    }
+
+    private func resetTimer() { sleepTimer = .inactive; sleepDeadline = nil; lastTimer = .distantPast }
+    func loadSleepTimer(reportErrors: Bool = false) async {
+        guard let coordinator, !isLoadingTimer else { return }
+        isLoadingTimer = true; defer { isLoadingTimer = false }
+        let revision = selectionRevision
+        do {
+            let state = try await provider.sleepTimer(for: coordinator)
+            guard selectionRevision == revision, self.coordinator?.id == coordinator.id else { return }
+            sleepTimer = state
+            if case .active(let seconds) = state { sleepDeadline = Date().addingTimeInterval(Double(seconds)) }
+            else { sleepDeadline = nil }
+            lastTimer = Date()
+        } catch { if reportErrors { errorMessage = error.localizedDescription } }
     }
 }
 

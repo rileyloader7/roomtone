@@ -57,12 +57,17 @@ actor SimulatedTransport: HTTPTransport {
     var metadata = Fixtures.metadata
     var actions = "Play,Pause,Stop,Next,Previous"
     var faultActions: Set<String> = []
+    var sleepDuration = ""
+    var unavailableHosts = Set<String>()
+    func setUnavailableHosts(_ hosts: Set<String>) { unavailableHosts = hosts }
+    func setSleepDuration(_ duration: String) { sleepDuration = duration }
     func configure(uri: String? = nil, metadata: String? = nil, actions: String? = nil, faults: Set<String> = []) {
         if let uri { self.uri = uri }; if let metadata { self.metadata = metadata }; if let actions { self.actions = actions }; faultActions = faults
     }
     func updateTopology(_ topology: String) { self.topology = topology }
     func send(_ request: URLRequest) async throws -> HTTPResponse {
         let host = request.url!.host!
+        if unavailableHosts.contains(host) { return HTTPResponse(data: Data(), status: 503) }
         if request.httpMethod == "GET" || request.httpMethod == nil {
             let last = Int(host.split(separator: ".").last!)!
             let id = [10: "A", 11: "B", 12: "C", 20: "SUB", 21: "REAR", 22: "RIGHT"][last] ?? "A"
@@ -80,6 +85,8 @@ actor SimulatedTransport: HTTPTransport {
         case "GetPositionInfo": values = ["TrackMetaData": metadata, "TrackURI": uri]
         case "GetMediaInfo": values = ["CurrentURI": uri]
         case "GetCurrentTransportActions": values = ["Actions": actions]
+        case "GetRemainingSleepTimerDuration": values = ["RemainingSleepTimerDuration": sleepDuration]
+        case "ConfigureSleepTimer": sleepDuration = body!.value("NewSleepTimerDuration")
         case "GetGroupVolume": values = ["CurrentVolume": "30"]
         case "GetVolume": values = ["CurrentVolume": String(volumes[host] ?? 10)]
         case "SetVolume": volumes[host] = Int(body!.value("DesiredVolume"))

@@ -1,8 +1,11 @@
 # Implementation references
 
-The source is an independent Swift implementation with no external runtime dependencies. These references were used to verify platform behavior and local wire protocols.
+The controller is an independent Swift implementation using native Apple frameworks. Sparkle supplies the updater. These references were used to verify platform behavior and local wire protocols.
 
 - [Apple: MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra) — window-style menu bar utility and `LSUIElement`.
+- [Apple: App Intents](https://developer.apple.com/documentation/appintents/getting-started-with-the-app-intents-framework) and [EntityQuery](https://developer.apple.com/documentation/AppIntents/EntityQuery) — native Shortcuts/Siri actions and entity choices.
+- [Apple: MPRemoteCommandCenter](https://developer.apple.com/documentation/mediaplayer/mpremotecommandcenter) and [Now Playing playback state](https://developer.apple.com/documentation/mediaplayer/mpnowplayinginfocenter/playbackstate) — opt-in public media-key integration on macOS.
+- [SoCo sleep-timer implementation](https://soco.readthedocs.io/en/v0.29.1/_modules/soco/core.html) — `ConfigureSleepTimer`, coordinator routing, empty-duration cancellation, and remaining-duration reads.
 - [Apple: Applying Liquid Glass](https://developer.apple.com/documentation/SwiftUI/Applying-Liquid-Glass-to-custom-views) — system materials and native glass controls.
 - [Apple: Local Network privacy](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) — usage description, stable signing identity, macOS multicast entitlement distinction.
 - [Apple: NSAllowsLocalNetworking](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowslocalnetworking) and [ATS domain exceptions](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsexceptiondomains) — local HTTP and IPv4 CIDR exceptions on modern macOS.
