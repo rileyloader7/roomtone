@@ -51,7 +51,7 @@ jobs:
             -configuration Release -destination 'generic/platform=macOS' \
             -derivedDataPath .build/xcode -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=NO build | tee .build/xcode-release.log
-          lipo .build/xcode/Build/Products/Release/Roomtone.app/Contents/MacOS/Roomtone -verify_arch arm64 x86_64
+          python3 Scripts/verify-universal.py .build/xcode/Build/Products/Release/Roomtone.app/Contents/MacOS/Roomtone
           test -f .build/xcode/Build/Products/Release/Roomtone.app/Contents/Resources/ThirdPartyNotices.txt
       - name: Build and test records
         if: always()
