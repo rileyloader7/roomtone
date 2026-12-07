@@ -10,7 +10,9 @@ Roomtone is free to use and MIT licensed. Bug fixes, accessibility improvements,
 4. Use the Debug argument `--mock` to develop without speakers. Release builds always use real devices.
 5. Submit a pull request describing the behavior, why it matters, and how you checked it. Include interface screenshots when useful.
 
-The Xcode app/test folders are synchronized. New Swift files in `Sources/RoomtoneApp` and `Tests/RoomtoneCoreTests` are picked up automatically. The protocol package remains in `Sources/RoomtoneCore`.
+See [development and troubleshooting](Documentation/Development.md) for signing and build instructions.
+
+The Xcode app, widget, shared and test folders are synchronized. New Swift files in `Sources/RoomtoneApp` and `Tests/RoomtoneCoreTests` are picked up automatically. The protocol package remains in `Sources/RoomtoneCore`.
 
 ## Design and scope
 

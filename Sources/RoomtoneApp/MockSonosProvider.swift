@@ -9,7 +9,7 @@ actor MockSonosProvider: SonosProvider {
         Speaker(id: "kitchen", name: "Kitchen", model: "Sonos Era 100", baseURL: URL(string: "http://192.0.2.11:1400")!, groupID: "living:1", coordinatorID: "living", householdID: "preview"),
         Speaker(id: "bedroom", name: "Bedroom", model: "Sonos One", baseURL: URL(string: "http://192.0.2.12:1400")!, groupID: "bedroom:1", coordinatorID: "bedroom", householdID: "preview")
     ]
-    static let initialPlayback = Playback(track: Track(title: "A Walk", artist: "Tycho", album: "Dive", source: "Spotify"), state: "PLAYING", actions: [.pause, .previous, .next], volume: 32)
+    static let initialPlayback = Playback(track: Track(title: "Evening Light", artist: "The Quiet Hours", album: "Somewhere Close", source: "Spotify", artworkURL: URL(string: "roomtone-preview://artwork")), state: "PLAYING", actions: [.pause, .previous, .next], volume: 32)
     private var household = Household(speakers: rooms)
     private var state = initialPlayback
     private var volumes = ["living": 36, "kitchen": 28, "bedroom": 20]

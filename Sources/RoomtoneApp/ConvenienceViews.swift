@@ -3,47 +3,77 @@ import RoomtoneCore
 
 struct SleepTimerView: View {
     @Bindable var store: RoomtoneStore
-    @State private var minutes = 30
+    @State private var choice = 30
+    @State private var customMinutes = "30"
+    private let durations = [15, 30, 45, 60]
+    private var minutes: Int? {
+        guard let value = choice == 0 ? Int(customMinutes) : choice, (1...1439).contains(value) else { return nil }
+        return value
+    }
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(store.groupTitle).font(.subheadline).fontWeight(.medium)
-            if store.isLoadingTimer { ProgressView().controlSize(.small) }
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label(store.groupTitle, systemImage: store.currentMembers.count > 1 ? "hifispeaker.2" : "hifispeaker")
+                    .font(.subheadline).lineLimit(1)
+                Spacer()
+                if store.isLoadingTimer { ProgressView().controlSize(.small) }
+            }
             if store.sleepTimer == .unsupported {
                 Text("This speaker does not offer a sleep timer.").font(.subheadline).foregroundStyle(.secondary)
             } else {
                 if let deadline = store.sleepDeadline {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let remaining = max(0, Int(deadline.timeIntervalSince(context.date)))
-                        Label(remaining > 0 ? "Stops in \(remaining / 60):\(String(format: "%02d", remaining % 60))" : "Timer finishing…", systemImage: "moon.zzz.fill")
-                            .monospacedDigit().font(.subheadline)
+                        VStack(spacing: 5) {
+                            Text(remaining > 0 ? remainingText(remaining) : "Finishing…")
+                                .font(.system(size: 28, weight: .medium, design: .rounded)).monospacedDigit()
+                                .contentTransition(.numericText(countsDown: true))
+                                .accessibilityLabel("Time remaining").accessibilityValue(remainingText(remaining))
+                            Text("Playback stops at \(deadline.formatted(date: .omitted, time: .shortened))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }.frame(maxWidth: .infinity).padding(.vertical, 4)
                     }
-                    Button("Cancel Timer") { setTimer(nil) }.disabled(store.isBusy || !store.isConnected)
                     Divider()
                 }
                 if store.preferences.sleepTimerEnabled {
-                    HStack {
-                        Text("Stop after")
-                        TextField("Minutes", value: $minutes, format: .number).textFieldStyle(.roundedBorder).frame(width: 60).accessibilityLabel("Sleep timer minutes")
-                        Text("minutes").foregroundStyle(.secondary)
-                        Stepper("Minutes", value: $minutes, in: 1...1439).labelsHidden().accessibilityLabel("Adjust sleep timer minutes")
-                    }
-                    HStack {
-                        ForEach([15, 30, 60, 90], id: \.self) { duration in
-                            Button("\(duration)m") { minutes = duration }.controlSize(.small).accessibilityLabel("Choose \(duration) minutes")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(store.sleepDeadline == nil ? "Stop playback after" : "Change duration").font(.subheadline)
+                        Picker("Duration", selection: $choice) {
+                            ForEach(durations, id: \.self) { value in Text(value == 60 ? "1 hr" : "\(value) min").tag(value) }
+                            Text("Custom").tag(0)
+                        }.pickerStyle(.segmented).labelsHidden().accessibilityLabel("Sleep timer duration")
+                        if choice == 0 {
+                            HStack {
+                                TextField("Minutes", text: $customMinutes).textFieldStyle(.roundedBorder).frame(width: 70)
+                                    .accessibilityLabel("Custom timer minutes")
+                                Text("minutes").foregroundStyle(.secondary)
+                                Spacer()
+                                Text("1–1,439").font(.caption).foregroundStyle(.tertiary)
+                            }
                         }
                     }
-                    HStack {
-                        Spacer()
-                        Button(store.sleepDeadline == nil ? "Start Timer" : "Replace Timer") { setTimer(minutes * 60) }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(!(1...1439).contains(minutes) || store.isBusy || store.isLoadingTimer || !store.isConnected)
+                }
+                HStack {
+                    if store.sleepDeadline != nil { Button("Cancel Timer") { setTimer(nil) }.disabled(store.isBusy || !store.isConnected) }
+                    Spacer()
+                    if store.preferences.sleepTimerEnabled {
+                        Button(store.sleepDeadline == nil ? "Start Timer" : "Update Timer") { if let minutes { setTimer(minutes * 60) } }
+                            .buttonStyle(.borderedProminent).disabled(minutes == nil || store.isBusy || store.isLoadingTimer || !store.isConnected)
                     }
                 }
             }
-            Text("Applies to this playback group. Sonos keeps the timer running while your Mac sleeps or Roomtone is closed.")
+            Text("Stops this whole group. The timer keeps running on Sonos while your Mac sleeps.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
-        .task(id: store.selectedID) { minutes = store.preferences.defaultSleepMinutes; await store.loadSleepTimer(reportErrors: true) }
+        .task(id: store.selectedID) {
+            customMinutes = String(store.preferences.defaultSleepMinutes)
+            choice = durations.contains(store.preferences.defaultSleepMinutes) ? store.preferences.defaultSleepMinutes : 0
+            await store.loadSleepTimer(reportErrors: true)
+        }
+    }
+    private func remainingText(_ seconds: Int) -> String {
+        seconds >= 3600 ? String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+            : String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
     private func setTimer(_ seconds: Int?) {
         Task { do { try await store.execute(.sleepTimer(seconds)) } catch { store.errorMessage = error.localizedDescription } }
@@ -80,7 +110,7 @@ struct SavedGroupsPopover: View {
                             }
                         }
                     }
-                }.frame(maxHeight: 260)
+                }.frame(height: min(CGFloat(store.preferences.groups.count) * 55, 260))
                 Text("Applying a group uses its saved playback room’s session.").font(.caption).foregroundStyle(.secondary)
                 Divider()
             }

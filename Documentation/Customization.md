@@ -4,11 +4,27 @@ Open the speaker menu, then **… → Settings…** (⌘,). Changes save locally
 
 ## Keyboard and media keys
 
-In **Controls**, enable global keyboard shortcuts and click **Record Shortcut** beside an action. Use Command, Option or Control with a key, or a function key. Escape cancels recording; Delete clears an assignment. Roomtone reports duplicate assignments and combinations already registered by another application. Your macOS keyboard settings determine whether function keys require Fn.
+For a quick start, choose **Controls → Turn On Basic Controls**. Hold **Control + Option + Command** and press **Space** for play/pause, **← / →** to skip, **↑ / ↓** for group volume, or **M** to mute. Existing custom assignments are kept, and conflicting keys are skipped.
+
+For your own combinations, in **Controls**, enable global keyboard shortcuts and click **Record Shortcut** beside an action. Use Command, Option or Control with a key, or a function key. Escape cancels recording; Delete clears an assignment. Roomtone reports duplicate assignments and combinations already registered by another application. Your macOS keyboard settings determine whether function keys require Fn.
 
 Choose **Selected room** to follow the menu bar selection, or a fixed room for keyboard controls. Volume Up/Down adjusts the room’s entire group by your chosen step (1–10%). Playback commands always go to the group coordinator. TV/line-in and unsupported actions fail with a message rather than switching sources.
 
 Media keys have a separate opt-in switch and individual play/pause, next, and previous options. Roomtone publishes the selected room to macOS Now Playing using MediaPlayer. macOS chooses the active media application, so keys may control another playing app instead. This integration does not intercept the Mac’s volume keys. Use configured shortcuts for Sonos volume. Accessibility and Input Monitoring permissions are not needed, and the app remains sandboxed.
+
+## Artwork and desktop widget
+
+Turn on **General → Larger album artwork** for a centered cover above the track details. The compact layout remains the default. The same toggle is in the popover’s **…** menu.
+
+To use the native desktop widget:
+
+1. Enable **General → Enable desktop widget**. Leave **Allow playback buttons** on if you want to control music from it.
+2. Right-click your Mac desktop, choose **Edit Widgets**, and search for **Roomtone**.
+3. Add the small or medium widget. It follows the room selected in the menu bar, including that room’s current group.
+
+Keep Roomtone running for fresh track information. macOS schedules widget refreshes, so the desktop can lag behind the menu bar. If its snapshot becomes stale or the speaker disconnects, playback buttons disable and it asks you to open Roomtone. An action from an older snapshot is rechecked against the speaker’s current capabilities. Buttons send explicit play, pause, stop or skip commands to the displayed room’s current coordinator.
+
+The widget and app share a small cache in a local, team-scoped container: room name/ID, playback details, artwork thumbnail, volume and connection status. The extension does not discover speakers or use the network. Turning the widget off clears the shared snapshot; macOS may retain its last rendered image until it refreshes. Remove the widget from your desktop if you want it hidden immediately.
 
 ## Saved groups
 
@@ -45,7 +61,11 @@ The integration runs on the Mac and requires access to its local Sonos network. 
 
 ## Sleep timer
 
-Open **Sleep Timer…**, choose a preset or type a duration, then click **Start Timer**. It applies to the selected room’s playback group. Existing timers show remaining time and offer **Replace Timer** and **Cancel Timer**. A read-only capability probe hides the start controls when unsupported.
+Open **Sleep Timer…**, choose a preset or type a duration, then click **Start Timer**. It applies to the selected room’s playback group. Existing timers show remaining time and offer **Update Timer** and **Cancel Timer**. A read-only capability probe hides the start controls when unsupported.
+
+<img src="Images/sleep-timer.png" width="344" alt="Sleep timer with a remaining-time display, duration choices and cancellation" />
+
+*Native preview using sample data.*
 
 The timer lives on Sonos, so the Mac can sleep and Roomtone can quit. Timers set in other controllers are read back. Group changes can change which coordinator owns the selected room’s timer; Roomtone displays the current coordinator’s state. Settings controls the default duration and visibility. Hiding the feature does not cancel an active timer; the menu keeps its cancellation view available while an active timer is known.
 
@@ -55,6 +75,6 @@ Right-click a room to favorite it, or use the stars in **Settings → Rooms**. F
 
 ## Defaults and privacy
 
-Keyboard shortcuts, media keys, and Shortcuts/Siri execution start **off**. Saved groups, sleep-timer controls, favorites, and custom ordering start **on**, with no saved groups, favorites, or assigned shortcuts. Features have separate switches; playback and volume remain available in the compact menu.
+Keyboard shortcuts, media keys, the desktop widget, larger artwork, and Shortcuts/Siri execution start **off**. Saved groups, sleep-timer controls, favorites, and custom ordering start **on**, with no saved groups, favorites, or assigned shortcuts. Features have separate switches; playback and volume remain available in the compact menu.
 
 Preferences, presets and cached room names/models stay in Roomtone’s local preferences container. No cloud sync, analytics, account, music authentication, or additional paid dependency was introduced. Sparkle update preferences remain separate and available in General settings.

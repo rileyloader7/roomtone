@@ -9,12 +9,17 @@ struct GroupView: View {
     @State private var saving = false
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Choose rooms to play together.").font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Text(store.currentMembers.count > 1 ? "All \(store.currentMembers.count) rooms" : store.groupTitle).font(.subheadline).fontWeight(.medium)
+                Spacer()
+                Text("Group volume").font(.caption).foregroundStyle(.secondary)
+            }
             GroupVolumeView(store: store)
+            Text("Moves the current group together, keeping each room’s relative level.").font(.caption).foregroundStyle(.secondary)
             Divider()
             ScrollView {
                 VStack(spacing: 14) {
-                    ForEach(store.household.rooms) { room in
+                    ForEach(store.orderedRooms) { room in
                         VStack(spacing: 4) {
                             Toggle(isOn: Binding(get: { selection.contains(room.id) }, set: { selected in
                                 if selected { selection.insert(room.id) } else { selection.remove(room.id) }
@@ -41,6 +46,7 @@ struct GroupView: View {
                 }.padding(.vertical, 2)
             }.frame(height: min(CGFloat(store.household.rooms.count) * 58, 348))
             Divider()
+            Text("Room selections apply when you choose Done.").font(.caption).foregroundStyle(.secondary)
             HStack {
                 Text(selection.isEmpty ? "Select at least one room." : "\(selection.count) \(selection.count == 1 ? "room" : "rooms") selected")
                     .font(.caption).foregroundStyle(.secondary)

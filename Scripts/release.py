@@ -122,6 +122,14 @@ def write_private(path: Path, data: bytes) -> None:
     with os.fdopen(fd, "wb") as stream:
         stream.write(data)
 
+def signing_entitlements(template: Path, bundle_id: str, team: str) -> bytes:
+    if not re.fullmatch(r"[A-Z0-9]{10}", team):
+        raise ValueError("APPLE_TEAM_ID must be a ten-character Apple team identifier.")
+    content = template.read_text().replace("$(PRODUCT_BUNDLE_IDENTIFIER)", bundle_id).replace("$(DEVELOPMENT_TEAM)", team)
+    if "$(" in content:
+        raise ValueError("Unresolved signing entitlement setting.")
+    return plistlib.dumps(plistlib.loads(content.encode()))
+
 def build_release(tag: str, repository: str) -> None:
     required = ["SPARKLE_PUBLIC_ED_KEY", "SPARKLE_PRIVATE_KEY", "DEVELOPER_ID_P12_BASE64", "DEVELOPER_ID_P12_PASSWORD", "APPLE_TEAM_ID", "APPLE_API_KEY_ID", "APPLE_API_ISSUER_ID", "APPLE_API_PRIVATE_KEY"]
     missing = [name for name in required if not os.environ.get(name)]
@@ -160,7 +168,7 @@ def build_release(tag: str, repository: str) -> None:
             if not match:
                 raise ValueError("The certificate is not a valid Developer ID Application identity for APPLE_TEAM_ID.")
             identity = match[1]
-            run(["xcodebuild", "-project", "Roomtone.xcodeproj", "-scheme", "Roomtone", "-configuration", "Release", "-destination", "generic/platform=macOS", "-derivedDataPath", str(derived), "-onlyUsePackageVersionsFromResolvedFile", "CODE_SIGNING_ALLOWED=NO", f"MARKETING_VERSION={tag[1:]}", f"CURRENT_PROJECT_VERSION={build_number(tag)}", f"ROOMTONE_UPDATE_FEED_URL={feed_url(repository)}", f"ROOMTONE_UPDATE_PUBLIC_KEY={key}", "build"], log=derived / "build.log")
+            run(["xcodebuild", "-project", "Roomtone.xcodeproj", "-scheme", "Roomtone", "-configuration", "Release", "-destination", "generic/platform=macOS", "-derivedDataPath", str(derived), "-onlyUsePackageVersionsFromResolvedFile", "CODE_SIGNING_ALLOWED=NO", f"DEVELOPMENT_TEAM={os.environ['APPLE_TEAM_ID']}", f"MARKETING_VERSION={tag[1:]}", f"CURRENT_PROJECT_VERSION={build_number(tag)}", f"ROOMTONE_UPDATE_FEED_URL={feed_url(repository)}", f"ROOMTONE_UPDATE_PUBLIC_KEY={key}", "build"], log=derived / "build.log")
             app = derived / "Build/Products/Release/Roomtone.app"
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
             if info["SUPublicEDKey"] != key or info["SUFeedURL"] != feed_url(repository) or info["CFBundleVersion"] != build_number(tag):
@@ -168,6 +176,9 @@ def build_release(tag: str, repository: str) -> None:
             if info["CFBundleIdentifier"] != BUNDLE_ID:
                 raise ValueError("Update the release script's BUNDLE_ID when deliberately changing the app identity.")
             run(["python3", "Scripts/verify-universal.py", str(app / "Contents/MacOS/Roomtone")])
+            run(["python3", "Scripts/verify-widget.py", str(app), "--universal"])
+            if info["RoomtoneAppGroup"] != os.environ["APPLE_TEAM_ID"] + "." + BUNDLE_ID + ".shared":
+                raise ValueError("Built widget container does not match the signing team.")
             framework = app / "Contents/Frameworks/Sparkle.framework/Versions/B"
             for relative in ["XPCServices/Installer.xpc", "XPCServices/Downloader.xpc", "Autoupdate", "Updater.app"]:
                 arguments = ["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime"]
@@ -176,7 +187,10 @@ def build_release(tag: str, repository: str) -> None:
                 run(arguments + [str(framework / relative)], log=derived / f"sign-{Path(relative).name}.log")
             run(["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime", str(framework.parent.parent)], log=derived / "sign-Sparkle.log")
             entitlements = signing / "Roomtone.entitlements"
-            entitlements.write_text((ROOT / "Configuration/Roomtone.entitlements").read_text().replace("$(PRODUCT_BUNDLE_IDENTIFIER)", BUNDLE_ID))
+            entitlements.write_bytes(signing_entitlements(ROOT / "Configuration/Roomtone.entitlements", BUNDLE_ID, os.environ["APPLE_TEAM_ID"]))
+            widget_entitlements = signing / "Widget.entitlements"
+            widget_entitlements.write_bytes(signing_entitlements(ROOT / "Configuration/Widget.entitlements", BUNDLE_ID + ".Widget", os.environ["APPLE_TEAM_ID"]))
+            run(["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime", "--entitlements", str(widget_entitlements), str(app / "Contents/PlugIns/RoomtoneWidget.appex")], log=derived / "sign-Widget.log")
             run(["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime", "--entitlements", str(entitlements), str(app)], log=derived / "sign-Roomtone.log")
             run(["codesign", "--verify", "--deep", "--strict", str(app)], log=derived / "verify-signature.log")
             print("Universal app and nested Sparkle signatures verified. Submitting to Apple.", flush=True)

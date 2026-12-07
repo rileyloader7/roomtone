@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 — 2026-12-08
+
+- Polished the sleep timer with native duration choices, a stable countdown, custom minutes, and clearer whole-group behavior.
+- Added animated page transitions and resizing, respecting Reduce Motion.
+- Clarified master volume as “All rooms,” with the current percentage and separate room sliders.
+- Added an optional larger album-artwork layout.
+- Added an opt-in native desktop widget in small and medium sizes, with Now Playing and independently configurable playback buttons.
+- Added a one-click Basic Controls keyboard preset that preserves custom assignments.
+- Simplified Shortcuts and Siri setup with a step-by-step example.
+- Reworked the GitHub introduction with real SwiftUI screenshots using sample data and a shorter download/setup guide.
+
 ## 0.2.1 — 2026-12-08
 
 - Corrected Siri setup for macOS: create a named shortcut from Roomtone’s six native actions, then ask Siri to run that name. Automatic App Shortcut phrases are not supported on Mac.

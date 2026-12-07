@@ -7,30 +7,36 @@ struct RoomtonePopover: View {
     var keyboard: KeyboardControls
     @EnvironmentObject private var updates: SoftwareUpdates
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page: Page = .main
-    enum Page { case main, group, audio, manual, about, savedGroups, timer }
+    @State private var movingForward = true
+    @State private var contentHeight: CGFloat?
+    @State private var pageHeights: [Page: CGFloat] = [:]
+    enum Page: Hashable, Sendable { case main, group, audio, manual, about, savedGroups, timer }
+
+    init(store: RoomtoneStore, keyboard: KeyboardControls, initialPage: Page = .main) {
+        self.store = store; self.keyboard = keyboard; _page = State(initialValue: initialPage)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            if page == .main { main }
-            else {
-                HStack {
-                    Button { page = .main } label: { Image(systemName: "chevron.left").frame(width: 22, height: 24) }
-                        .buttonStyle(.plain).help("Back").accessibilityLabel("Back")
-                        .disabled(store.isBusy)
-                    Text(pageTitle).font(.headline)
-                    Spacer()
-                    if store.isBusy { ProgressView().controlSize(.small) }
-                }.padding(.bottom, 12)
-                switch page {
-                case .group: GroupView(store: store) { page = .main }
-                case .audio: AudioSettingsView(store: store)
-                case .manual: ManualConnectionView(store: store) { page = .main }
-                case .about: about
-                case .savedGroups: SavedGroupsPopover(store: store, keyboard: keyboard) { page = .main }
-                case .timer: SleepTimerView(store: store)
-                case .main: EmptyView()
-                }
+            header.padding(.bottom, 11)
+            ZStack(alignment: .top) {
+                pageContent
+                    .fixedSize(horizontal: false, vertical: true)
+                    .background {
+                        GeometryReader { proxy in Color.clear.preference(key: PageHeightKey.self, value: [page: proxy.size.height]) }
+                    }
+                    .id(page)
+                    .transition(pageTransition)
+            }
+            .frame(height: contentHeight, alignment: .top)
+            .clipped()
+            .onPreferenceChange(PageHeightKey.self) { heights in
+                for (key, value) in heights where value > 0 { pageHeights[key] = value }
+                guard let height = heights[page], height > 0, abs((contentHeight ?? 0) - height) > 0.5 else { return }
+                if contentHeight == nil { contentHeight = height }
+                else { withAnimation(navigationAnimation) { contentHeight = height } }
             }
             if let error = store.errorMessage {
                 Divider().padding(.top, 10)
@@ -47,9 +53,47 @@ struct RoomtonePopover: View {
         .frame(width: 344)
         .background(.regularMaterial)
         .onAppear { store.isVisible = true; Task { await store.refresh() } }
-        .onDisappear { store.isVisible = false; store.isShowingGroups = false; store.isShowingAudio = false; page = .main }
+        .onDisappear { store.isVisible = false; store.isShowingGroups = false; store.isShowingAudio = false; page = .main; contentHeight = nil }
         .onChange(of: page) { _, page in
             store.isShowingGroups = page == .group; store.isShowingAudio = page == .audio
+        }
+    }
+    private var navigationAnimation: Animation { .easeInOut(duration: reduceMotion ? 0.12 : 0.22) }
+    private var pageTransition: AnyTransition {
+        if reduceMotion { return .opacity }
+        return .asymmetric(insertion: .offset(x: movingForward ? 22 : -22).combined(with: .opacity),
+                           removal: .offset(x: movingForward ? -14 : 14).combined(with: .opacity))
+    }
+    private func navigate(to destination: Page) {
+        guard !store.isBusy else { return }
+        movingForward = destination != .main
+        withAnimation(navigationAnimation) {
+            page = destination
+            if let height = pageHeights[destination] { contentHeight = height }
+        }
+    }
+    private var header: some View {
+        HStack(spacing: 7) {
+            if page != .main {
+                Button { navigate(to: .main) } label: { Image(systemName: "chevron.left").fontWeight(.semibold).frame(width: 22, height: 24) }
+                    .buttonStyle(.plain).help("Back").accessibilityLabel("Back").disabled(store.isBusy)
+            }
+            Text(pageTitle).font(.headline).contentTransition(.opacity)
+            if store.isMock { Text("Preview").font(.caption).foregroundStyle(.secondary) }
+            Spacer()
+            if store.isBusy || store.isDiscovering { ProgressView().controlSize(.mini) }
+            if page == .main { settings }
+        }.frame(height: 24)
+    }
+    @ViewBuilder private var pageContent: some View {
+        switch page {
+        case .main: main
+        case .group: GroupView(store: store) { navigate(to: .main) }
+        case .audio: AudioSettingsView(store: store)
+        case .manual: ManualConnectionView(store: store) { navigate(to: .main) }
+        case .about: about
+        case .savedGroups: SavedGroupsPopover(store: store, keyboard: keyboard) { navigate(to: .main) }
+        case .timer: SleepTimerView(store: store)
         }
     }
     private var pageTitle: String {
@@ -57,13 +101,6 @@ struct RoomtonePopover: View {
     }
     private var main: some View {
         VStack(alignment: .leading, spacing: 11) {
-            HStack {
-                Text("Sound").font(.headline)
-                if store.isMock { Text("Preview").font(.caption).foregroundStyle(.secondary) }
-                Spacer()
-                if store.isDiscovering { ProgressView().controlSize(.mini).help("Finding speakers") }
-                settings
-            }
             if store.household.rooms.isEmpty {
                 emptyState
             } else {
@@ -71,7 +108,8 @@ struct RoomtonePopover: View {
                     HStack {
                         Text(store.groupTitle).font(.subheadline).lineLimit(1)
                         Spacer()
-                        if !store.isConnected { Text("Connecting…").font(.caption).foregroundStyle(.secondary) }
+                        Text(!store.isConnected ? "Connecting…" : store.currentMembers.count > 1 ? "All \(store.currentMembers.count) rooms" : "Volume")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                     GroupVolumeView(store: store)
                 }
@@ -113,16 +151,16 @@ struct RoomtonePopover: View {
                     }
                 }
                 .scrollIndicators(.automatic)
-                .frame(height: min(CGFloat(store.household.rooms.count) * 49, 245))
+                .frame(height: min(CGFloat(store.household.rooms.count) * 49, store.preferences.largeArtwork ? 147 : 245))
                 Divider()
                 VStack(spacing: 2) {
-                    navigationButton("Group Speakers…", symbol: "hifispeaker.2") { page = .group }
-                    navigationButton("Audio Settings…", symbol: "slider.horizontal.3") { page = .audio }
+                    navigationButton("Group Speakers…", symbol: "hifispeaker.2") { navigate(to: .group) }
+                    navigationButton("Audio Settings…", symbol: "slider.horizontal.3") { navigate(to: .audio) }
                     if store.preferences.savedGroupsEnabled {
-                        navigationButton("Saved Groups…", symbol: "bookmark") { page = .savedGroups }
+                        navigationButton("Saved Groups…", symbol: "bookmark") { navigate(to: .savedGroups) }
                     }
                     if store.preferences.sleepTimerEnabled || store.sleepDeadline != nil {
-                        navigationButton(store.sleepDeadline == nil ? "Sleep Timer…" : "Sleep Timer Is On…", symbol: "moon.zzz") { page = .timer }
+                        navigationButton(store.sleepDeadline == nil ? "Sleep Timer…" : "Sleep Timer Is On…", symbol: "moon.zzz") { navigate(to: .timer) }
                     }
                 }.disabled(!store.isConnected || store.isBusy)
             }
@@ -130,16 +168,16 @@ struct RoomtonePopover: View {
     }
     private var nowPlaying: some View {
         VStack(spacing: 9) {
-            HStack(alignment: .center, spacing: 11) {
-                ArtworkView(url: store.playback.track.artworkURL, source: store.playback.track.source)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(store.playback.track.title).font(.system(size: 13, weight: .semibold)).lineLimit(2)
-                    if !store.playback.track.artist.isEmpty { Text(store.playback.track.artist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
-                    if !store.playback.track.album.isEmpty { Text(store.playback.track.album).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
-                    if !store.playback.track.source.isEmpty { Text(store.playback.track.source).font(.system(size: 10, weight: .medium)).foregroundStyle(.tertiary).lineLimit(1) }
+            if store.preferences.largeArtwork {
+                VStack(spacing: 10) {
+                    ArtworkView(url: store.playback.track.artworkURL, source: store.playback.track.source, size: 176)
+                    trackDetails(centered: true)
+                }.frame(maxWidth: .infinity).padding(.top, 3)
+            } else {
+                HStack(alignment: .center, spacing: 11) {
+                    ArtworkView(url: store.playback.track.artworkURL, source: store.playback.track.source)
+                    trackDetails(centered: false)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
             }
             HStack(spacing: 23) {
                 transportButton(.previous, symbol: "backward.end.fill", label: "Previous track")
@@ -147,6 +185,18 @@ struct RoomtonePopover: View {
                 transportButton(.next, symbol: "forward.end.fill", label: "Next track")
             }.frame(maxWidth: .infinity)
         }
+        .animation(navigationAnimation, value: store.preferences.largeArtwork)
+    }
+    private func trackDetails(centered: Bool) -> some View {
+        VStack(alignment: centered ? .center : .leading, spacing: 2) {
+                    Text(store.playback.track.title).font(.system(size: 13, weight: .semibold)).lineLimit(2)
+                    if !store.playback.track.artist.isEmpty { Text(store.playback.track.artist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
+                    if !store.playback.track.album.isEmpty { Text(store.playback.track.album).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                    if !store.playback.track.source.isEmpty { Text(store.playback.track.source).font(.system(size: 10, weight: .medium)).foregroundStyle(.tertiary).lineLimit(1) }
+        }
+        .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+        .multilineTextAlignment(centered ? .center : .leading)
+        .accessibilityElement(children: .combine)
     }
     private var primaryPlayback: some View {
         let command = store.playback.primaryCommand
@@ -177,16 +227,17 @@ struct RoomtonePopover: View {
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             HStack {
                 Button("Try Again") { Task { await store.rediscover() } }.disabled(store.isDiscovering)
-                Button("Connect by IP…") { page = .manual }
+                Button("Connect by IP…") { navigate(to: .manual) }
             }
         }.frame(maxWidth: .infinity).padding(.vertical, 16)
     }
     private var settings: some View {
         Menu {
             Button("Settings…") { NSApplication.shared.activate(ignoringOtherApps: true); openSettings() }.keyboardShortcut(",")
+            Toggle("Larger Album Artwork", isOn: $store.preferences.largeArtwork)
             Divider()
             Button("Rediscover Speakers") { Task { await store.rediscover() } }.disabled(store.isDiscovering || store.isBusy)
-            Button("Connect by IP Address…") { page = .manual }
+            Button("Connect by IP Address…") { navigate(to: .manual) }
             Button("Local Network Settings…") {
                 if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork") { NSWorkspace.shared.open(url) }
             }
@@ -198,7 +249,7 @@ struct RoomtonePopover: View {
                     .disabled(!updates.automaticallyChecksForUpdates)
                 Divider()
             }
-            Button("About Roomtone") { page = .about }
+            Button("About Roomtone") { navigate(to: .about) }
             Button("Quit Roomtone") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
         } label: { Image(systemName: "ellipsis.circle").font(.system(size: 16)).foregroundStyle(.secondary) }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
@@ -214,6 +265,11 @@ struct RoomtonePopover: View {
             Text("Independent software. Not affiliated with Sonos, Inc.").font(.caption2).foregroundStyle(.tertiary)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+private struct PageHeightKey: PreferenceKey {
+    static let defaultValue: [RoomtonePopover.Page: CGFloat] = [:]
+    static func reduce(value: inout [RoomtonePopover.Page: CGFloat], nextValue: () -> [RoomtonePopover.Page: CGFloat]) { value.merge(nextValue(), uniquingKeysWith: { _, latest in latest }) }
 }
 
 private struct PlaybackButtonMaterial: ViewModifier {
@@ -234,7 +290,9 @@ struct GroupVolumeView: View {
             Slider(value: Binding(get: { Double(store.playback.volume) }, set: { store.setGroupVolume($0) }), in: 0...100, onEditingChanged: { store.groupVolumeEditing($0) })
                 .accessibilityLabel("Group volume").accessibilityValue("\(store.playback.volume) percent")
             Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary).accessibilityHidden(true)
+            Text("\(store.playback.volume)%").font(.caption).monospacedDigit().foregroundStyle(.secondary).frame(width: 32, alignment: .trailing)
         }.disabled(!store.isConnected || store.isBusy || !store.playback.volumeChangeable)
+            .help(store.currentMembers.count > 1 ? "Changes every room in the current group, keeping their relative volume levels." : "Changes this room’s volume.")
     }
 }
 

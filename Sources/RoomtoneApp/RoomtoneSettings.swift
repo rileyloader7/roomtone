@@ -42,6 +42,16 @@ struct RoomtoneSettings: View {
                 Toggle("Launch at login", isOn: Binding(get: { store.launchAtLogin }, set: { store.setLaunchAtLogin($0) }))
                 if store.loginNeedsApproval { Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() } }
                 Toggle("Remember the last selected room", isOn: $store.rememberRoom)
+                Toggle("Larger album artwork", isOn: $store.preferences.largeArtwork)
+                Text("Show the cover above the track details in the menu bar player.").font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Desktop widget") {
+                Toggle("Enable desktop widget", isOn: $store.preferences.widgetEnabled)
+                Toggle("Allow playback buttons", isOn: $store.preferences.widgetControlsEnabled).disabled(!store.preferences.widgetEnabled)
+                Text("Right-click your desktop → Edit Widgets → Roomtone. Choose a small or medium widget. It follows the room selected in Roomtone.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Text("Keep Roomtone running for fresh information. macOS schedules widget refreshes, so the display may lag behind the menu bar.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Sleep timer") {
                 Toggle("Show sleep timer", isOn: $store.preferences.sleepTimerEnabled)
@@ -82,25 +92,39 @@ struct RoomtoneSettings: View {
         Form {
             Section {
                 Toggle("Enable Apple Shortcuts and Siri", isOn: $store.preferences.automationsEnabled)
-                Text("Allow shortcuts and voice requests on this Mac to control your speakers. Roomtone must have discovered your rooms at least once.")
+                Text("Apple Shortcuts lets you save actions such as pausing music or setting a room’s volume. Siri can run a shortcut when you say its name.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("Allowed actions") {
+            Section("Try one: “Pause my speakers”") {
+                setupStep(1, title: "Turn on the switch above", detail: "Keep Playback enabled below. Let Roomtone find your speakers first.")
+                setupStep(2, title: "Create a shortcut in Apple Shortcuts", detail: "Click +, search for Roomtone, and add Control Sonos Playback. Set Action to Pause and choose your room.")
+                setupStep(3, title: "Name it “Pause my speakers”", detail: "Save it. You can run it in Shortcuts, or say “Siri, Pause my speakers” on your Mac.")
+                Button("Open Apple Shortcuts") {
+                    if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.shortcuts") { NSWorkspace.shared.openApplication(at: url, configuration: .init()) }
+                }
+            }
+            Section("What shortcuts may control") {
                 Toggle("Playback", isOn: $store.preferences.automationPlayback)
                 Toggle("Group volume and mute", isOn: $store.preferences.automationVolume)
                 Toggle("Apply saved groups", isOn: $store.preferences.automationGroups).disabled(!store.preferences.savedGroupsEnabled)
                 Toggle("Sleep timers", isOn: $store.preferences.automationTimers).disabled(!store.preferences.sleepTimerEnabled)
             }.disabled(!store.preferences.automationsEnabled)
-            Section("Get started") {
-                Text("In Shortcuts, create a shortcut and search for Roomtone. Choose a room, or leave it empty to use the room selected in the menu bar.")
-                Text("For Siri, name a shortcut “Pause my speakers”, add Control Sonos Playback and choose Pause. Then say “Siri, Pause my speakers”. Your shortcut’s name is your voice command.")
-                Button("Open Shortcuts") {
-                    if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.shortcuts") { NSWorkspace.shared.openApplication(at: url, configuration: .init()) }
-                }
-                Text("Mac requires you to create a named shortcut before using it with Siri. Actions remain visible when disabled, but cannot control speakers. Enable Siri in System Settings; Roomtone actions run on your Mac and its local Sonos network.")
+            Section {
+                Text("Leave Room empty to follow the room selected in Roomtone. A named room always controls that room’s group. You can combine actions—for example, apply a saved group, lower its volume, and set a sleep timer.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Text("Siri must be enabled in macOS System Settings. This runs on your Mac, on the same network as Sonos. Turning the switch off blocks these actions, even if they still appear in Shortcuts.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }.formStyle(.grouped)
+    }
+    private func setupStep(_ number: Int, title: String, detail: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "\(number).circle.fill").font(.title3).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).fontWeight(.medium)
+                Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }.padding(.vertical, 2).accessibilityElement(children: .combine)
     }
 }
 
@@ -110,6 +134,16 @@ private struct ControlsSettings: View {
     @State private var shortcutError: String?
     var body: some View {
         Form {
+            Section("Basic controls") {
+                Text("One click sets up play/pause, skipping, mute, and volume. Hold Control + Option + Command, then use Space, the arrow keys, or M.")
+                    .font(.subheadline)
+                Button("Turn On Basic Controls") {
+                    let conflicts = store.preferences.enableBasicControls()
+                    shortcutError = conflicts.isEmpty ? nil : "Some suggested keys are already assigned. Choose alternatives below for: \(conflicts.map(\.title).joined(separator: ", "))."
+                }
+                Text("Keeps your existing custom shortcuts. You can change any key below or turn all keyboard controls off.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section {
                 Toggle("Enable global keyboard shortcuts", isOn: $store.preferences.keyboardEnabled)
                 Text("Shortcuts work while Roomtone is running, even when another app is in front. Use ⌘, ⌥ or ⌃ with a key, or a function key.")

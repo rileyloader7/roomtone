@@ -20,6 +20,7 @@
     <key>SUScheduledCheckInterval</key><integer>86400</integer>
     <key>LSMinimumSystemVersion</key><string>$(MACOSX_DEPLOYMENT_TARGET)</string>
     <key>LSUIElement</key><true/>
+    <key>RoomtoneAppGroup</key><string>$(DEVELOPMENT_TEAM).io.github.rileyloader7.Roomtone.shared</string>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Roomtone contributors.</string>
     <key>NSLocalNetworkUsageDescription</key><string>Roomtone finds and controls your Sonos speakers on your local network.</string>
     <key>NSAppTransportSecurity</key><dict>

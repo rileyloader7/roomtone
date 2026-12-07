@@ -439,7 +439,12 @@ import RoomtoneCore
             let state = try await provider.sleepTimer(for: coordinator)
             guard selectionRevision == revision, self.coordinator?.id == coordinator.id else { return }
             sleepTimer = state
-            if case .active(let seconds) = state { sleepDeadline = Date().addingTimeInterval(Double(seconds)) }
+            if case .active(let seconds) = state {
+                let deadline = Date().addingTimeInterval(Double(seconds))
+                // Sonos reports whole seconds. Keep the countdown steady when a
+                // refresh differs only by rounding or a small network delay.
+                if sleepDeadline == nil || abs(sleepDeadline!.timeIntervalSince(deadline)) > 2 { sleepDeadline = deadline }
+            }
             else { sleepDeadline = nil }
             lastTimer = Date()
         } catch { if reportErrors { errorMessage = error.localizedDescription } }

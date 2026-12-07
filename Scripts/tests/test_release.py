@@ -1,6 +1,7 @@
 import base64
 import importlib.util
 import os
+import plistlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,6 +13,18 @@ release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
 
 class ReleaseTests(unittest.TestCase):
+    def test_host_and_widget_signing_share_team_container(self):
+        config = Path(__file__).parents[2] / "Configuration"
+        host = plistlib.loads(release.signing_entitlements(config / "Roomtone.entitlements", release.BUNDLE_ID, "ABC1234567"))
+        widget = plistlib.loads(release.signing_entitlements(config / "Widget.entitlements", release.BUNDLE_ID + ".Widget", "ABC1234567"))
+        group = ["ABC1234567." + release.BUNDLE_ID + ".shared"]
+        self.assertEqual(host["com.apple.security.application-groups"], group)
+        self.assertEqual(widget["com.apple.security.application-groups"], group)
+        self.assertNotIn("com.apple.security.network.client", widget)
+        self.assertEqual(host["com.apple.security.temporary-exception.mach-lookup.global-name"][0], release.BUNDLE_ID + "-spks")
+        with self.assertRaises(ValueError):
+            release.signing_entitlements(config / "Widget.entitlements", release.BUNDLE_ID, "bad-team")
+
     def test_versions_have_strict_monotonic_build_numbers(self):
         tags = ['v0.0.1', 'v0.1.0', 'v0.999.999', 'v1.0.0', 'v1.1.0', 'v2.0.0']
         builds = [int(release.build_number(tag)) for tag in tags]

@@ -21,6 +21,7 @@ import RoomtoneCore
         #endif
         return RoomtoneStore()
     }()
+    static let widgetPublisher = WidgetPublisher(store: store)
     static func perform(_ request: RoomRequest, room: SonosRoomEntity?) async throws {
         guard store.preferences.allowsAutomation(request.category) else { throw ControlError.disabled }
         store.start()

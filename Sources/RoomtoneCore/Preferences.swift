@@ -82,6 +82,9 @@ public struct CachedRoom: Codable, Identifiable, Equatable, Sendable {
 }
 
 public struct RoomtonePreferences: Codable, Equatable, Sendable {
+    public var largeArtwork = false
+    public var widgetEnabled = false
+    public var widgetControlsEnabled = true
     public var keyboardEnabled = false
     public var hotkeys: [String: Hotkey] = [:]
     public var keyboardRoomID: String?
@@ -106,6 +109,7 @@ public struct RoomtonePreferences: Codable, Equatable, Sendable {
     public init() {}
 
     private enum CodingKeys: String, CodingKey, CaseIterable {
+        case largeArtwork, widgetEnabled, widgetControlsEnabled
         case keyboardEnabled, hotkeys, keyboardRoomID, volumeStep, mediaKeysEnabled, mediaPlayPause, mediaNext, mediaPrevious
         case savedGroupsEnabled, groups, automationsEnabled, automationPlayback, automationVolume, automationGroups, automationTimers
         case sleepTimerEnabled, defaultSleepMinutes, favoritesEnabled, favoriteRoomIDs, customOrderEnabled, roomOrder
@@ -113,6 +117,9 @@ public struct RoomtonePreferences: Codable, Equatable, Sendable {
     public init(from decoder: any Decoder) throws {
         self.init()
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        largeArtwork = try c.decodeIfPresent(Bool.self, forKey: .largeArtwork) ?? largeArtwork
+        widgetEnabled = try c.decodeIfPresent(Bool.self, forKey: .widgetEnabled) ?? widgetEnabled
+        widgetControlsEnabled = try c.decodeIfPresent(Bool.self, forKey: .widgetControlsEnabled) ?? widgetControlsEnabled
         keyboardEnabled = try c.decodeIfPresent(Bool.self, forKey: .keyboardEnabled) ?? keyboardEnabled
         hotkeys = try c.decodeIfPresent([String: Hotkey].self, forKey: .hotkeys) ?? hotkeys
         keyboardRoomID = try c.decodeIfPresent(String.self, forKey: .keyboardRoomID)
@@ -152,6 +159,26 @@ public struct RoomtonePreferences: Codable, Equatable, Sendable {
     public func shortcutConflict(_ key: Hotkey, excluding action: ControlAction? = nil, groupID: UUID? = nil) -> String? {
         if let other = ControlAction.allCases.first(where: { $0 != action && hotkeys[$0.rawValue]?.matches(key) == true }) { return other.title }
         return groups.first { $0.id != groupID && $0.shortcut?.matches(key) == true }?.name
+    }
+    public static var basicHotkeys: [ControlAction: Hotkey] {
+        let modifiers: ShortcutModifiers = [.control, .option, .command]
+        return [.playPause: Hotkey(keyCode: 49, modifiers: modifiers, keyLabel: "Space"),
+                .previous: Hotkey(keyCode: 123, modifiers: modifiers, keyLabel: "←"),
+                .next: Hotkey(keyCode: 124, modifiers: modifiers, keyLabel: "→"),
+                .volumeDown: Hotkey(keyCode: 125, modifiers: modifiers, keyLabel: "↓"),
+                .volumeUp: Hotkey(keyCode: 126, modifiers: modifiers, keyLabel: "↑"),
+                .mute: Hotkey(keyCode: 46, modifiers: modifiers, keyLabel: "M")]
+    }
+    /// Fills unassigned controls without overwriting a custom key or a group key.
+    @discardableResult public mutating func enableBasicControls() -> [ControlAction] {
+        var conflicts: [ControlAction] = []
+        for action in ControlAction.allCases where hotkeys[action.rawValue] == nil {
+            guard let key = Self.basicHotkeys[action] else { continue }
+            if shortcutConflict(key, excluding: action) == nil { hotkeys[action.rawValue] = key }
+            else { conflicts.append(action) }
+        }
+        keyboardEnabled = true
+        return conflicts
     }
     public func allowsAutomation(_ category: AutomationCategory) -> Bool {
         guard automationsEnabled else { return false }

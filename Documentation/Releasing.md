@@ -88,3 +88,9 @@ Forks should change the app bundle identifier in Xcode and `BUNDLE_ID` in `Scrip
 - [Publishing updates](https://sparkle-project.org/documentation/publishing/)
 - [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 - [GitHub Actions billing](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions)
+
+## Embedded desktop widget
+
+The release build passes `APPLE_TEAM_ID` to Xcode as `DEVELOPMENT_TEAM`. Both Info.plists and entitlements resolve to the same team-prefixed macOS app group. The widget is signed before its containing app, with sandbox access to that group and no network entitlement. The script verifies both architectures, extension embedding, intent metadata, and matching host/widget versions before notarization. `signing_entitlements` rejects unresolved variables and malformed team identifiers.
+
+For a fork, update both bundle identifiers and both app-group strings together. Use your own signing team, repository, update key and feed. An unsigned CI build verifies packaging but cannot establish that macOS registers an installed widget or grants its signed shared-container access. Those remain installation checks.
