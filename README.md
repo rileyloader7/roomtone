@@ -11,9 +11,9 @@ macOS 14+ · Apple silicon & Intel · Free forever · [MIT licensed](LICENSE)
 [![Build and test](https://github.com/rileyloader7/roomtone/actions/workflows/ci.yml/badge.svg)](https://github.com/rileyloader7/roomtone/actions/workflows/ci.yml)
 
 <p>
-  <img src="Documentation/Images/compact.png" width="300" alt="Roomtone’s compact interface, with group volume, Now Playing and three rooms" />
+  <img src="Documentation/Images/compact.png" height="500" alt="Roomtone’s compact interface, with group volume, Now Playing and three rooms" />
   &nbsp;
-  <img src="Documentation/Images/large-artwork.png" width="300" alt="Roomtone in dark mode with the optional larger album artwork" />
+  <img src="Documentation/Images/large-artwork.png" height="500" alt="Roomtone in dark mode with the optional larger album artwork" />
 </p>
 
 <sub>Native SwiftUI previews, rendered with sample rooms, fictional music and original demo artwork. Choose compact or larger artwork in Settings. Both layouts also follow your Mac’s light appearance.</sub>
