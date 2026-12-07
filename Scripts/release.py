@@ -15,6 +15,7 @@ from pathlib import Path
 import plistlib
 import re
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -144,12 +145,16 @@ def build_release(tag: str, repository: str) -> None:
         write_private(apple_key, os.environ["APPLE_API_PRIVATE_KEY"].encode())
         write_private(sparkle_key, os.environ["SPARKLE_PRIVATE_KEY"].strip().encode())
         keychain_password = secrets.token_urlsafe(32)
+        original_keychains = shlex.split(run(["security", "list-keychains", "-d", "user"], capture=True))
         run(["security", "create-keychain", "-p", keychain_password, str(keychain)])
         try:
             run(["security", "set-keychain-settings", "-lut", "21600", str(keychain)])
             run(["security", "unlock-keychain", "-p", keychain_password, str(keychain)])
             run(["security", "import", str(certificate), "-k", str(keychain), "-P", os.environ["DEVELOPER_ID_P12_PASSWORD"], "-T", "/usr/bin/codesign"])
             run(["security", "set-key-partition-list", "-S", "apple-tool:,apple:,codesign:", "-s", "-k", keychain_password, str(keychain)])
+            # --keychain selects the signing identity, but certificate-chain
+            # discovery also needs this keychain in the user's search list.
+            run(["security", "list-keychains", "-d", "user", "-s", str(keychain), *original_keychains])
             identities = run(["security", "find-identity", "-v", "-p", "codesigning", str(keychain)], capture=True)
             match = re.search(r'([A-F0-9]{40}) "Developer ID Application: [^"\n]+\(' + re.escape(os.environ["APPLE_TEAM_ID"]) + r'\)"', identities)
             if not match:
@@ -168,12 +173,13 @@ def build_release(tag: str, repository: str) -> None:
                 arguments = ["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime"]
                 if relative.endswith("Downloader.xpc"):
                     arguments.append("--preserve-metadata=entitlements")
-                run(arguments + [str(framework / relative)])
-            run(["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime", str(framework.parent.parent)])
+                run(arguments + [str(framework / relative)], log=derived / f"sign-{Path(relative).name}.log")
+            run(["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime", str(framework.parent.parent)], log=derived / "sign-Sparkle.log")
             entitlements = signing / "Roomtone.entitlements"
             entitlements.write_text((ROOT / "Configuration/Roomtone.entitlements").read_text().replace("$(PRODUCT_BUNDLE_IDENTIFIER)", BUNDLE_ID))
-            run(["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime", "--entitlements", str(entitlements), str(app)])
-            run(["codesign", "--verify", "--deep", "--strict", str(app)])
+            run(["codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--timestamp", "--options", "runtime", "--entitlements", str(entitlements), str(app)], log=derived / "sign-Roomtone.log")
+            run(["codesign", "--verify", "--deep", "--strict", str(app)], log=derived / "verify-signature.log")
+            print("Universal app and nested Sparkle signatures verified. Submitting to Apple.", flush=True)
             submission = signing / "notarize.zip"
             run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(app), str(submission)])
             result = json.loads(run(["xcrun", "notarytool", "submit", str(submission), "--key", str(apple_key), "--key-id", os.environ["APPLE_API_KEY_ID"], "--issuer", os.environ["APPLE_API_ISSUER_ID"], "--wait", "--timeout", "30m", "--output-format", "json"], capture=True))
@@ -193,6 +199,7 @@ def build_release(tag: str, repository: str) -> None:
             (dist / "SHA256SUMS").write_text(f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n")
             shutil.copy2(ROOT / "LICENSE", dist / "LICENSE")
         finally:
+            subprocess.run(["security", "list-keychains", "-d", "user", "-s", *original_keychains], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run(["security", "delete-keychain", str(keychain)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"Built, signed, notarized, and verified {tag}.")
 

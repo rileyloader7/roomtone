@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — 2026-12-07
+
+- Make the temporary signing keychain discoverable on clean build runners and restore the original search list afterward.
+- Preserve non-secret signing diagnostics when a release build fails.
+- The initial 0.1.0 release attempt did not publish a download. Live speaker and update-installation testing remains unverified.
+
 ## 0.1.0 — 2026-12-07
 
 - Renamed Sono to Roomtone.

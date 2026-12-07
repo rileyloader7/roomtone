@@ -1,5 +1,6 @@
 import base64
 import importlib.util
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -76,6 +77,27 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             with self.assertRaises(FileExistsError):
                 release.write_private(path, b'overwrite')
+
+    def test_keychain_search_list_is_restored_after_signing_setup_fails(self):
+        original = ['/Users/test/Library/Keychains/login.keychain-db', '/Users/test/Keychain Backups/work.keychain-db']
+        commands = []
+        def fake_run(args, **kwargs):
+            commands.append(args)
+            if args == ['security', 'list-keychains', '-d', 'user']:
+                return '\n'.join('"' + path + '"' for path in original)
+            if args[:2] == ['security', 'find-identity']:
+                raise RuntimeError('simulated identity failure')
+            return ''
+        credentials = {name: 'fixture' for name in ['SPARKLE_PRIVATE_KEY', 'DEVELOPER_ID_P12_PASSWORD', 'APPLE_API_KEY_ID', 'APPLE_API_ISSUER_ID', 'APPLE_API_PRIVATE_KEY']}
+        credentials.update(SPARKLE_PUBLIC_ED_KEY=base64.b64encode(bytes(range(32))).decode(), DEVELOPER_ID_P12_BASE64=base64.b64encode(b'fixture').decode(), APPLE_TEAM_ID='TESTTEAM01')
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, credentials), patch.object(release, 'ROOT', Path(temporary)), patch.object(release, 'validate_repository'), patch.object(release, 'run', side_effect=fake_run), patch.object(release.subprocess, 'run') as cleanup:
+            with self.assertRaisesRegex(RuntimeError, 'simulated identity failure'):
+                release.build_release('v0.1.1', 'test/roomtone')
+            selected = next(args for args in commands if args[:5] == ['security', 'list-keychains', '-d', 'user', '-s'])
+            self.assertEqual(selected[6:], original)
+            self.assertTrue(selected[5].endswith('/release.keychain-db'))
+            self.assertEqual(cleanup.call_args_list[0].args[0], ['security', 'list-keychains', '-d', 'user', '-s', *original])
+            self.assertEqual(cleanup.call_args_list[1].args[0], ['security', 'delete-keychain', selected[5]])
 
 if __name__ == '__main__':
     unittest.main()
