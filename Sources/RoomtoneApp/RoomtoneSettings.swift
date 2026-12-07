@@ -93,11 +93,11 @@ struct RoomtoneSettings: View {
             }.disabled(!store.preferences.automationsEnabled)
             Section("Get started") {
                 Text("In Shortcuts, create a shortcut and search for Roomtone. Choose a room, or leave it empty to use the room selected in the menu bar.")
-                Text("Try “Siri, pause speakers with Roomtone” or give your own shortcut a memorable name and ask Siri to run it.")
+                Text("For Siri, name a shortcut “Pause my speakers”, add Control Sonos Playback and choose Pause. Then say “Siri, Pause my speakers”. Your shortcut’s name is your voice command.")
                 Button("Open Shortcuts") {
                     if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.shortcuts") { NSWorkspace.shared.openApplication(at: url, configuration: .init()) }
                 }
-                Text("Actions remain visible in Shortcuts when disabled, but cannot control speakers. Siri must be enabled in System Settings. These actions run on your Mac and its local Sonos network.")
+                Text("Mac requires you to create a named shortcut before using it with Siri. Actions remain visible when disabled, but cannot control speakers. Enable Siri in System Settings; Roomtone actions run on your Mac and its local Sonos network.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }.formStyle(.grouped)

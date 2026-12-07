@@ -167,11 +167,5 @@ struct CancelSleepTimerIntent: AppIntent {
     }
 }
 
-struct RoomtoneShortcuts: AppShortcutsProvider {
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: ControlPlaybackIntent(action: .toggle), phrases: ["Toggle playback with \(.applicationName)"], shortTitle: "Play / Pause", systemImageName: "playpause.fill")
-        AppShortcut(intent: ControlPlaybackIntent(action: .pause), phrases: ["Pause speakers with \(.applicationName)"], shortTitle: "Pause Speakers", systemImageName: "pause.fill")
-        AppShortcut(intent: ApplySavedGroupIntent(), phrases: ["Apply \(\.$group) with \(.applicationName)"], shortTitle: "Apply Speaker Group", systemImageName: "hifispeaker.2.fill")
-        AppShortcut(intent: SetSleepTimerIntent(), phrases: ["Set a sleep timer with \(.applicationName)"], shortTitle: "Sleep Timer", systemImageName: "moon.zzz.fill")
-    }
-}
+// macOS supports App Intents as actions in user-created shortcuts, which Siri
+// can run by name. Automatic AppShortcut phrases are not supported on macOS.

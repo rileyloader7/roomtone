@@ -21,7 +21,6 @@ import RoomtoneCore
     var preferences: RoomtonePreferences {
         didSet {
             PreferencesStorage.save(preferences, to: defaults)
-            if preferences.groups != oldValue.groups && !isMock { RoomtoneShortcuts.updateAppShortcutParameters() }
         }
     }
     var sleepTimer: SleepTimerState = .inactive
@@ -79,7 +78,6 @@ import RoomtoneCore
         guard !fresh.isEmpty, fresh != cachedRooms else { return }
         cachedRooms = fresh
         PreferencesStorage.saveRooms(household.rooms, to: defaults)
-        if !isMock { RoomtoneShortcuts.updateAppShortcutParameters() }
     }
 
     func start() {

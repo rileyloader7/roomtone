@@ -23,6 +23,4 @@ for name, parameters in required.items():
         raise SystemExit(f"Selected-room fallback is missing: {name}")
 if not {"SonosRoomEntity", "SavedGroupEntity"}.issubset(metadata["entities"]):
     raise SystemExit("Missing room or saved group entity query metadata")
-if len(metadata.get("autoShortcuts", [])) < 4:
-    raise SystemExit("Missing Siri App Shortcuts")
-print("Verified six Shortcuts actions, room/group entities, and four Siri shortcuts. No actions were executed.")
+print("Verified six Shortcuts actions and room/group entities. Siri runs user-created shortcuts by name on Mac. No actions were executed.")

@@ -200,7 +200,7 @@ struct ShortcutRecorder: NSViewRepresentable {
     func updateNSView(_ button: RecorderButton, context: Context) {
         button.shortcut = shortcut; button.onChange = onChange; button.onRecording = onRecording
         button.isEnabled = context.environment.isEnabled
-        button.setAccessibilityLabel("\(label) shortcut")
+        button.setAccessibilityLabel("\(label) shortcut, \(shortcut?.label ?? "not assigned")")
         button.updateTitle()
     }
     static func dismantleNSView(_ button: RecorderButton, coordinator: ()) { button.finish() }

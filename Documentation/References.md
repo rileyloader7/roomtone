@@ -4,6 +4,7 @@ The controller is an independent Swift implementation using native Apple framewo
 
 - [Apple: MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra) — window-style menu bar utility and `LSUIElement`.
 - [Apple: App Intents](https://developer.apple.com/documentation/appintents/getting-started-with-the-app-intents-framework) and [EntityQuery](https://developer.apple.com/documentation/AppIntents/EntityQuery) — native Shortcuts/Siri actions and entity choices.
+- [Apple: App Shortcuts platform considerations](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts) and [running named shortcuts with Siri on Mac](https://support.apple.com/en-mide/guide/shortcuts-mac/apd07c25bb38/mac) — macOS supports user-created shortcuts using App Intent actions, rather than automatically installed App Shortcut phrases.
 - [Apple: MPRemoteCommandCenter](https://developer.apple.com/documentation/mediaplayer/mpremotecommandcenter) and [Now Playing playback state](https://developer.apple.com/documentation/mediaplayer/mpnowplayinginfocenter/playbackstate) — opt-in public media-key integration on macOS.
 - [SoCo sleep-timer implementation](https://soco.readthedocs.io/en/v0.29.1/_modules/soco/core.html) — `ConfigureSleepTimer`, coordinator routing, empty-duration cancellation, and remaining-duration reads.
 - [Apple: Applying Liquid Glass](https://developer.apple.com/documentation/SwiftUI/Applying-Liquid-Glass-to-custom-views) — system materials and native glass controls.

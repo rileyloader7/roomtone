@@ -1,12 +1,18 @@
 # Changelog
 
+## 0.2.1 — 2026-12-08
+
+- Corrected Siri setup for macOS: create a named shortcut from Roomtone’s six native actions, then ask Siri to run that name. Automatic App Shortcut phrases are not supported on Mac.
+- Removed unsupported automatic phrase metadata and adjusted artifact verification and setup guidance.
+- Includes all customization features below. The 0.2.0 candidate was cancelled before publication; its tag is retained for traceability.
+
 ## 0.2.0 — 2026-12-08
 
 - Added a native Settings window with independently configurable features.
 - Added opt-in global keyboard shortcuts, per-action recording, conflict reporting, a target room, and adjustable volume steps.
 - Added opt-in macOS Now Playing media-key controls for play/pause and track skipping.
 - Added saved speaker groups with editable membership, playback room, optional room volumes, and optional keyboard shortcuts.
-- Added Apple Shortcuts actions and Siri phrases for playback, group volume, mute, saved groups, and sleep timers, with master and per-category permissions.
+- Added Apple Shortcuts actions for playback, group volume, mute, saved groups, and sleep timers, with master and per-category permissions. See 0.2.1 for the supported Siri setup on Mac.
 - Added speaker-side sleep timers, custom durations, remaining time, and cancellation.
 - Added favorite rooms and persistent custom ordering.
 - Added 17 automated tests and built-artifact App Intents metadata verification. Hardware, Siri invocation, media-key arbitration, and live update-installation checks remain unperformed.

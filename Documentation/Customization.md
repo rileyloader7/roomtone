@@ -37,7 +37,9 @@ Open Shortcuts, create a shortcut, and search for **Roomtone**. Available action
 
 Leave **Room** empty to use the room selected in Roomtone. Entity choices come from the local catalogue; merely browsing actions never discovers or controls speakers. Disabled actions remain visible in Shortcuts, but execution returns an explanatory error.
 
-Built-in phrases include **“Pause speakers with Roomtone”**, **“Toggle playback with Roomtone”**, **“Apply [saved group] with Roomtone”**, and **“Set a sleep timer with Roomtone.”** You can also name a custom shortcut and ask Siri to run it. For example, a “Quiet evening” shortcut could apply a saved group, set its volume, then set a 45-minute timer. All actions await the network result and report failures. They do not start a music service or choose new music.
+On Mac, **create and name a shortcut first**, then ask Siri to run that name. For example, create **“Pause my speakers”**, add **Control Sonos Playback**, choose **Pause**, and save it. Then say **“Siri, Pause my speakers.”** A “Quiet evening” shortcut could apply a saved group, set its volume, then set a 45-minute timer. All actions await the network result and report failures. They do not start a music service or choose new music.
+
+Apple’s [platform guidance](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts) distinguishes macOS App Intent actions from automatic App Shortcuts, which are not supported on Mac. Roomtone uses the supported user-created-shortcut route; it does not promise automatically installed voice phrases. See Apple’s [Siri shortcut guide](https://support.apple.com/en-mide/guide/shortcuts-mac/apd07c25bb38/mac).
 
 The integration runs on the Mac and requires access to its local Sonos network. It is not a HomePod, iPhone, or off-network remote-control service. Siri recognition, active-app media-key selection, and action execution on an installed app still need manual validation; see [Verification](Verification.md).
 
