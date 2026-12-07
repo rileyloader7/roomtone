@@ -1,0 +1,405 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		5EFD4732BECDEA11CADD515F /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C136DF317FF25877B690500F /* Sparkle */; };
+		AB67B060C20D0247E2F3CA2C /* RoomtoneCore in Frameworks */ = {isa = PBXBuildFile; productRef = A5542174C1B922F9A53FDFC8 /* RoomtoneCore */; };
+		E6E5511D0DFB6484AC21E80B /* RoomtoneCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0AF3C04A96725640A0666DDD /* RoomtoneCore */; };
+		FB90684E69A6C96ED866993E /* Resources/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0E27618A2D2A8FEBDD49F35 /* Resources/Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		040256199CEB1507B3C0D238 /* Sources/RoomtoneApp/RoomtonePopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/RoomtoneApp/RoomtonePopover.swift; sourceTree = "<group>"; };
+		05D5942F93651F0D3F0C630D /* Tests/RoomtoneCoreTests/ControlTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/RoomtoneCoreTests/ControlTests.swift; sourceTree = "<group>"; };
+		0EB713DB3991DFE0D636AA33 /* Tests/RoomtoneCoreTests/GroupingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/RoomtoneCoreTests/GroupingTests.swift; sourceTree = "<group>"; };
+		14BBF374528A587ACA114A61 /* Tests/RoomtoneCoreTests/Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/RoomtoneCoreTests/Fixtures.swift; sourceTree = "<group>"; };
+		183EDF65E4AAEFC4800E4757 /* Tests/RoomtoneCoreTests/EventAndThrottleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/RoomtoneCoreTests/EventAndThrottleTests.swift; sourceTree = "<group>"; };
+		4E783A9E10D2A8ABA38CD11C /* Roomtone.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Roomtone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6C7CCDEB3609F1FAA874E941 /* RoomtoneCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RoomtoneCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		78B84A0086A820D9ED79C6F5 /* Sources/RoomtoneApp/MockSonosProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/RoomtoneApp/MockSonosProvider.swift; sourceTree = "<group>"; };
+		93DE64BA23D71186D904CD31 /* Configuration/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Configuration/Info.plist; sourceTree = "<group>"; };
+		B0FFF07B62BAA168ECBF9162 /* Sources/RoomtoneApp/ArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/RoomtoneApp/ArtworkView.swift; sourceTree = "<group>"; };
+		B47B122ED2BDC87A0C8999F7 /* Sources/RoomtoneApp/RoomtoneStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/RoomtoneApp/RoomtoneStore.swift; sourceTree = "<group>"; };
+		BCFA14070C8F570C520EF850 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
+		D0B1E8A5CAD9B983365E5057 /* Configuration/Roomtone.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Configuration/Roomtone.entitlements; sourceTree = "<group>"; };
+		D625A6930539F47FFF25E3F4 /* Sources/RoomtoneApp/SecondaryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/RoomtoneApp/SecondaryViews.swift; sourceTree = "<group>"; };
+		DE2564B8088189245479C8AF /* Tests/RoomtoneCoreTests/ParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/RoomtoneCoreTests/ParsingTests.swift; sourceTree = "<group>"; };
+		E0E27618A2D2A8FEBDD49F35 /* Resources/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Resources/Assets.xcassets; sourceTree = "<group>"; };
+		F4592D21C9F28C1903C61B50 /* Sources/RoomtoneApp/RoomtoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/RoomtoneApp/RoomtoneApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		40797EBB3F0E5A3641585E09 /* Sources/RoomtoneApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Sources/RoomtoneApp;
+			sourceTree = "<group>";
+		};
+		6941095AFBAF182FF1DC4D57 /* Tests/RoomtoneCoreTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Tests/RoomtoneCoreTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7561BFB015D8F536760CB671 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E6E5511D0DFB6484AC21E80B /* RoomtoneCore in Frameworks */,
+				5EFD4732BECDEA11CADD515F /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E05DB79C430AA1B0BA487AFC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB67B060C20D0247E2F3CA2C /* RoomtoneCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3C3B0F03DC089F93B8457928 /* Application */ = {
+			isa = PBXGroup;
+			children = (
+				B0FFF07B62BAA168ECBF9162 /* Sources/RoomtoneApp/ArtworkView.swift */,
+				78B84A0086A820D9ED79C6F5 /* Sources/RoomtoneApp/MockSonosProvider.swift */,
+				D625A6930539F47FFF25E3F4 /* Sources/RoomtoneApp/SecondaryViews.swift */,
+				F4592D21C9F28C1903C61B50 /* Sources/RoomtoneApp/RoomtoneApp.swift */,
+				040256199CEB1507B3C0D238 /* Sources/RoomtoneApp/RoomtonePopover.swift */,
+				B47B122ED2BDC87A0C8999F7 /* Sources/RoomtoneApp/RoomtoneStore.swift */,
+			);
+			name = Application;
+			sourceTree = "<group>";
+		};
+		870B3294C0CBD48AF6BBCC1B = {
+			isa = PBXGroup;
+			children = (
+				E0E27618A2D2A8FEBDD49F35 /* Resources/Assets.xcassets */,
+				93DE64BA23D71186D904CD31 /* Configuration/Info.plist */,
+				D0B1E8A5CAD9B983365E5057 /* Configuration/Roomtone.entitlements */,
+				BCFA14070C8F570C520EF850 /* Package.swift */,
+				FBDC4F23F93125BBEEAE800C /* Products */,
+				40797EBB3F0E5A3641585E09 /* Sources/RoomtoneApp */,
+				6941095AFBAF182FF1DC4D57 /* Tests/RoomtoneCoreTests */,
+			);
+			sourceTree = "<group>";
+		};
+		A619C04D8A87AB070162A099 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				05D5942F93651F0D3F0C630D /* Tests/RoomtoneCoreTests/ControlTests.swift */,
+				183EDF65E4AAEFC4800E4757 /* Tests/RoomtoneCoreTests/EventAndThrottleTests.swift */,
+				14BBF374528A587ACA114A61 /* Tests/RoomtoneCoreTests/Fixtures.swift */,
+				0EB713DB3991DFE0D636AA33 /* Tests/RoomtoneCoreTests/GroupingTests.swift */,
+				DE2564B8088189245479C8AF /* Tests/RoomtoneCoreTests/ParsingTests.swift */,
+			);
+			name = Tests;
+			sourceTree = "<group>";
+		};
+		FBDC4F23F93125BBEEAE800C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4E783A9E10D2A8ABA38CD11C /* Roomtone.app */,
+				6C7CCDEB3609F1FAA874E941 /* RoomtoneCoreTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C062A5A4A7F4F37DD90F54CB /* RoomtoneCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D54537A1E0B78DECB3F131F4 /* Build configuration list for PBXNativeTarget "RoomtoneCoreTests" */;
+			buildPhases = (
+				77A03FEE20FE96AD9384861E /* Sources */,
+				E05DB79C430AA1B0BA487AFC /* Frameworks */,
+				D5C76E148680C094C001AC35 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				6941095AFBAF182FF1DC4D57 /* Tests/RoomtoneCoreTests */,
+			);
+			name = RoomtoneCoreTests;
+			packageProductDependencies = (
+				A5542174C1B922F9A53FDFC8 /* RoomtoneCore */,
+			);
+			productName = RoomtoneCoreTests;
+			productReference = 6C7CCDEB3609F1FAA874E941 /* RoomtoneCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F75109BEB4DD8800DA6B45F8 /* Roomtone */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 268D2D29669C504AD910B275 /* Build configuration list for PBXNativeTarget "Roomtone" */;
+			buildPhases = (
+				BCE16DD0260827ECF338C787 /* Sources */,
+				7561BFB015D8F536760CB671 /* Frameworks */,
+				0189424A5A60FED329FA868E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				40797EBB3F0E5A3641585E09 /* Sources/RoomtoneApp */,
+			);
+			name = Roomtone;
+			packageProductDependencies = (
+				0AF3C04A96725640A0666DDD /* RoomtoneCore */,
+				C136DF317FF25877B690500F /* Sparkle */,
+			);
+			productName = Roomtone;
+			productReference = 4E783A9E10D2A8ABA38CD11C /* Roomtone.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = 6650A2B5E24FA7522CE6B81C /* Build configuration list for PBXProject "Roomtone" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 870B3294C0CBD48AF6BBCC1B;
+			packageReferences = (
+				022749DA64AFF1AA7518CA22 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				582681C2EAE02B3F3D399C0C /* XCLocalSwiftPackageReference "." */,
+			);
+			productRefGroup = FBDC4F23F93125BBEEAE800C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F75109BEB4DD8800DA6B45F8 /* Roomtone */,
+				C062A5A4A7F4F37DD90F54CB /* RoomtoneCoreTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0189424A5A60FED329FA868E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FB90684E69A6C96ED866993E /* Resources/Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D5C76E148680C094C001AC35 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		77A03FEE20FE96AD9384861E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BCE16DD0260827ECF338C787 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		5A8C91857F674E16E2724F47 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Roomtone.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Configuration/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.rileyloader7.Roomtone;
+				PRODUCT_NAME = Roomtone;
+				ROOMTONE_UPDATE_FEED_URL = "";
+				ROOMTONE_UPDATE_PUBLIC_KEY = "";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		89E1FD6268CC0F221A2BE178 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		942EEBBACD6C88CAE7F29B29 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @loader_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.roomtone.coretests;
+				PRODUCT_NAME = RoomtoneCoreTests;
+			};
+			name = Release;
+		};
+		E6DE6C99132752C914FEF632 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		E9B2E96ABC5F6856F2BE79CF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Roomtone.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = Configuration/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.rileyloader7.Roomtone;
+				PRODUCT_NAME = Roomtone;
+				ROOMTONE_UPDATE_FEED_URL = "";
+				ROOMTONE_UPDATE_PUBLIC_KEY = "";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		FCB48D8F88BCDB0ED9FADFD7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @loader_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.roomtone.coretests;
+				PRODUCT_NAME = RoomtoneCoreTests;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		268D2D29669C504AD910B275 /* Build configuration list for PBXNativeTarget "Roomtone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9B2E96ABC5F6856F2BE79CF /* Debug */,
+				5A8C91857F674E16E2724F47 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6650A2B5E24FA7522CE6B81C /* Build configuration list for PBXProject "Roomtone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89E1FD6268CC0F221A2BE178 /* Debug */,
+				E6DE6C99132752C914FEF632 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D54537A1E0B78DECB3F131F4 /* Build configuration list for PBXNativeTarget "RoomtoneCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FCB48D8F88BCDB0ED9FADFD7 /* Debug */,
+				942EEBBACD6C88CAE7F29B29 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		582681C2EAE02B3F3D399C0C /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		022749DA64AFF1AA7518CA22 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0AF3C04A96725640A0666DDD /* RoomtoneCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RoomtoneCore;
+		};
+		A5542174C1B922F9A53FDFC8 /* RoomtoneCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RoomtoneCore;
+		};
+		C136DF317FF25877B690500F /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 022749DA64AFF1AA7518CA22 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}

@@ -1,0 +1,10 @@
+name: Feature request
+description: Suggest an improvement to Roomtone
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help you do?
+      description: Describe the problem and how the proposed change fits a compact Sonos controller.
+    validations:
+      required: true
