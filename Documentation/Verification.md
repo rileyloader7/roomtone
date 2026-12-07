@@ -2,11 +2,15 @@
 
 Date: 8 December 2026. Build environment: Xcode 27.2, Swift 6.4.2, macOS SDK 27.2. Deployment target: macOS 14.
 
-**Published 0.2.1:** The [signed release workflow](https://github.com/rileyloader7/roomtone/actions/runs/47928640501) completed successfully, including all automated checks, universal build, Developer ID signing, Apple notarization, stapling, Gatekeeper assessment and independent Sparkle signature verification. The [release](https://github.com/rileyloader7/roomtone/releases/tag/v0.2.1) includes the app ZIP, appcast, checksum and MIT licence.
+**Published 0.3.0:** The [release workflow](https://github.com/rileyloader7/roomtone/actions/runs/47936937775) passed all checks, Developer ID signing, Apple notarization, stapling, Gatekeeper assessment and Sparkle signature verification. [Download the release](https://github.com/rileyloader7/roomtone/releases/tag/v0.3.0).
+
+The published 0.3.0 ZIP was independently downloaded and checked on the development Mac: SHA-256 checksum, Ed25519 update signature, strict nested code signatures, stapled notarization ticket, Gatekeeper, both widget architectures, host/extension App Intent metadata, matching 0.3.0 (3000) versions and matching signed shared-container entitlements all passed. The widget has no network entitlement. The downloaded app was not installed or launched. Live speakers, Siri and widget actions, and a live update installation were not exercised.
+
+**Previous 0.2.1 release:** The [signed release workflow](https://github.com/rileyloader7/roomtone/actions/runs/47928640501) completed successfully, including all automated checks, universal build, Developer ID signing, Apple notarization, stapling, Gatekeeper assessment and independent Sparkle signature verification. The [release](https://github.com/rileyloader7/roomtone/releases/tag/v0.2.1) includes the app ZIP, appcast, checksum and MIT licence.
 
 The downloaded archive was independently verified again on the development Mac. The Applications copy already reported 0.2.1 (2001); all 64 regular bundle files and framework symlinks matched the published app, and signature/Gatekeeper checks passed. The assistant did not replace or launch that installed copy, invoke a speaker action, or deliberately exercise a live update installation. The observed installed version is not a controlled Sparkle A-to-B test.
 
-## 0.3.0 candidate checks
+## 0.3.0 checks
 
 On 8 December 2026, **61 Swift tests across 9 suites** passed in both Swift Package Manager and Xcode. **11 Python release-tool tests** passed. Debug and universal Release builds include the native WidgetKit extension; artifact checks confirm both architectures, matching versions/shared-container identifiers, six Shortcuts actions, and hidden widget playback intents in both targets. No intent was executed.
 
