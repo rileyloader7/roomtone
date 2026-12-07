@@ -6,7 +6,7 @@ Date: 7 December 2026. Build environment: Xcode 27.2, Swift 6.4.2, macOS SDK 27.
 
 **Roomtone checks:** 39 tests across 5 suites passed through both Swift Package Manager and the shared Xcode scheme with Sparkle 2.10.1. The Debug app build succeeded. Nine Python release-tool tests passed, covering version ordering, publication guards, appcast XML, keys, repository names, and private-file permissions. The real Sparkle signing tool signed a disposable fixture; independent CryptoKit verification accepted it and rejected a tampered copy.
 
-The original controller build (then named Sono) passed 36 tests, built for Apple silicon and Intel, and passed ad hoc code-signature verification. Roomtone release build results and hosted CI are recorded separately below. No production signing credentials have been configured and no notarized public release has been published.
+The original controller build (then named Sono) passed 36 tests, built for Apple silicon and Intel, and passed ad hoc code-signature verification. The renamed Roomtone Release app also built successfully for both `arm64` and `x86_64`, with Sparkle and third-party licence notices embedded. GitHub Actions repeats the tests and universal build on its hosted macOS runner; current results appear in the repository’s Actions tab. No production signing credentials have been configured and no notarized public release has been published.
 
 The suite covers:
 

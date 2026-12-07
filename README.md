@@ -8,7 +8,7 @@ A free, open-source macOS menu bar controller for Sonos. SwiftUI, SF Symbols, sy
 
 The initial signed release is pending maintainer signing setup and physical-speaker validation. You can build from source today. Published releases will provide a universal app for Apple silicon and Intel Macs, signed with Developer ID and notarized by Apple.
 
-Official builds use [Sparkle](https://sparkle-project.org/) for automatic update checks. The settings menu includes **Check for Updates…**, **Automatically Check for Updates**, and an optional **Automatically Install Updates** switch. Downloads are verified with an Ed25519 signature. Update checks are enabled by default; automatic installation is opt-in. System profiling is disabled.
+Official builds use [Sparkle](https://sparkle-project.org/) for automatic update checks. The settings menu includes **Check for Updates…**, **Check for Updates Automatically**, and an optional **Install Updates Automatically** switch. Downloads are verified with an Ed25519 signature. Update checks are enabled by default; automatic installation is opt-in. System profiling is disabled.
 
 GitHub hosts both downloads and the update feed. Local development builds leave the feed/key unset and do not start the updater or show inactive update controls. See [release setup](Documentation/Releasing.md) to publish signed versions.
 
