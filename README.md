@@ -6,7 +6,9 @@ A free, open-source macOS menu bar controller for Sonos. SwiftUI, SF Symbols, sy
 
 ## Downloads and updates
 
-The initial signed release is pending maintainer signing setup and physical-speaker validation. You can build from source today. Published releases will provide a universal app for Apple silicon and Intel Macs, signed with Developer ID and notarized by Apple.
+Download published builds from [GitHub Releases](https://github.com/rileyloader7/roomtone/releases/latest). The release workflow produces a universal app for Apple silicon and Intel Macs, signed with Developer ID and notarized by Apple before publication. Unzip the download and move **Roomtone.app** to **Applications**.
+
+Roomtone is an early release. Automated tests use simulated speakers; physical Sonos behavior and live installation of an update have not been validated.
 
 Official builds use [Sparkle](https://sparkle-project.org/) for automatic update checks. The settings menu includes **Check for Updates…**, **Check for Updates Automatically**, and an optional **Install Updates Automatically** switch. Downloads are verified with an Ed25519 signature. Update checks are enabled by default; automatic installation is opt-in. System profiling is disabled.
 

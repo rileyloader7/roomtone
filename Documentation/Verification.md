@@ -6,7 +6,9 @@ Date: 7 December 2026. Build environment: Xcode 27.2, Swift 6.4.2, macOS SDK 27.
 
 **Roomtone checks:** 39 tests across 5 suites passed through both Swift Package Manager and the shared Xcode scheme with Sparkle 2.10.1. The Debug app build succeeded. Nine Python release-tool tests passed, covering version ordering, publication guards, appcast XML, keys, repository names, and private-file permissions. The real Sparkle signing tool signed a disposable fixture; independent CryptoKit verification accepted it and rejected a tampered copy.
 
-The original controller build (then named Sono) passed 36 tests, built for Apple silicon and Intel, and passed ad hoc code-signature verification. The renamed Roomtone Release app also built successfully for both `arm64` and `x86_64`, with Sparkle and third-party licence notices embedded. GitHub Actions repeats the tests and universal build on its hosted macOS runner; current results appear in the repository’s Actions tab. No production signing credentials have been configured and no notarized public release has been published.
+The original controller build (then named Sono) passed 36 tests, built for Apple silicon and Intel, and passed ad hoc code-signature verification. The renamed Roomtone Release app also built successfully for both `arm64` and `x86_64`, with Sparkle and third-party licence notices embedded. GitHub Actions repeats the tests and universal build on its hosted macOS runner; current results appear in the repository’s Actions tab.
+
+Release credentials are configured in the repository’s encrypted `release` environment. A local universal Roomtone 0.1.0 build and all nested Sparkle components passed Developer ID signing and strict signature verification. Its Apple notarization submission is pending; the release workflow requires Apple acceptance, stapling, Gatekeeper verification, and an independently verified Sparkle signature before publishing.
 
 The suite covers:
 
@@ -33,7 +35,7 @@ The original controller Debug app (before the Roomtone/Sparkle change) was launc
 - Theater options appear for the Beam fixture and disappear for the Era 100 fixture.
 - Accessibility names expose room selection, playback actions, and volume values.
 
-These checks validate the interface and state wiring, not physical speaker behavior. The new Sparkle update UI has compiled but has not been exercised through a live signed A-to-B installation; see the update validation checklist in [Releasing](Releasing.md).
+These checks validate the interface and state wiring, not physical speaker behavior. The new Sparkle update UI has compiled but has not been exercised through a live signed A-to-B installation; see the update validation checklist in [Releasing](Releasing.md). Live speaker and update-installation tests were explicitly skipped at the maintainer’s request. The signed local app was copied to Applications and stopped; no speaker-control commands or update installation were exercised.
 
 The light appearance was visually inspected. A subsequent dark-appearance inspection was attempted, but the desktop accessibility tool timed out; dark appearance and the final small spacing refinements were not visually re-verified. They use the same native adaptive materials and controls, and compiled successfully.
 
@@ -61,4 +63,4 @@ Physical Sonos testing was **not performed** in this session. The following requ
 | Launch at Login | Install a development-signed app, enable launch at login, approve Login Items if needed, then log out/in. Roomtone should reappear only in the menu bar. |
 | Accessibility/appearance | Use VoiceOver, keyboard focus, system light/dark appearances, Increase Contrast, and Reduce Transparency. Check long names and a large household. |
 
-Model and firmware compatibility, actual acoustic relative-volume behavior, network privacy prompts, incoming firewall permissions, and login after reboot cannot be proven by fixtures. This is a locally buildable application, not a notarized or hardware-certified release.
+Model and firmware compatibility, actual acoustic relative-volume behavior, network privacy prompts, incoming firewall permissions, and login after reboot cannot be proven by fixtures. Signing and notarization do not constitute hardware or live update-installation certification.

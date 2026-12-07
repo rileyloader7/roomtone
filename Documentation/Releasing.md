@@ -2,7 +2,7 @@
 
 Roomtone is free to download and MIT licensed. GitHub Actions builds pull requests without secrets. Version tags publish official binaries only after tests, Developer ID signing, Apple notarization, and Sparkle signature verification succeed.
 
-The infrastructure is checked in; the first public binary and live update feed require the maintainer credentials below. No production signing key or Apple credential is included in the repository. Do not tag a release until this setup and the physical-speaker checklist in [Verification](Verification.md) are complete.
+A maintainer must configure the credentials below before publishing binaries and the update feed. No production signing key or Apple credential is included in the repository. Record automated, physical-speaker, and live update checks separately in [Verification](Verification.md); clearly label releases with incomplete hardware or live update testing.
 
 ## Hosting and costs
 
@@ -54,7 +54,7 @@ Downloads and `appcast.xml` are assets on public GitHub Releases. The app uses `
 
 ## Publish a version
 
-Update `CHANGELOG.md`, complete the hardware and update smoke checks, and merge to `main`. Use a stable semantic version `vMAJOR.MINOR.PATCH`, with each component below 1000. Prerelease tags are intentionally rejected. The build number is `major × 1,000,000 + minor × 1,000 + patch`, so every stable version increases monotonically.
+Update `CHANGELOG.md`, record completed checks and any testing limitations, and merge to `main`. Use a stable semantic version `vMAJOR.MINOR.PATCH`, with each component below 1000. Prerelease tags are intentionally rejected. The build number is `major × 1,000,000 + minor × 1,000 + patch`, so every stable version increases monotonically.
 
 ```sh
 git switch main
