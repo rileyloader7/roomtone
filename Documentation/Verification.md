@@ -2,6 +2,10 @@
 
 Date: 8 December 2026. Build environment: Xcode 27.2, Swift 6.4.2, macOS SDK 27.2. Deployment target: macOS 14.
 
+**Published 0.2.1:** The [signed release workflow](https://github.com/rileyloader7/roomtone/actions/runs/47928640501) completed successfully, including all automated checks, universal build, Developer ID signing, Apple notarization, stapling, Gatekeeper assessment and independent Sparkle signature verification. The [release](https://github.com/rileyloader7/roomtone/releases/tag/v0.2.1) includes the app ZIP, appcast, checksum and MIT licence.
+
+The downloaded archive was independently verified again on the development Mac. The Applications copy already reported 0.2.1 (2001); all 64 regular bundle files and framework symlinks matched the published app, and signature/Gatekeeper checks passed. The assistant did not replace or launch that installed copy, invoke a speaker action, or deliberately exercise a live update installation. The observed installed version is not a controlled Sparkle A-to-B test.
+
 ## Automated checks
 
 **Roomtone 0.2 series checks:** 56 tests across 8 suites passed through both Swift Package Manager and the shared Xcode scheme with Sparkle 2.10.1. Debug and universal Release builds succeeded. The built Release artifact contains six App Intents, optional room parameters, and both entity queries; `Scripts/verify-intents.py` checks that metadata without launching the app or executing an action. Siri on Mac runs user-created shortcuts by name; automatically installed App Shortcut phrases are not supported. Ten Python release-tool tests passed, covering version ordering, publication guards, appcast XML, keys, repository names, private-file permissions, and restoration of the keychain search list after a signing setup failure. Earlier validation used the real Sparkle signing tool on a disposable fixture; independent CryptoKit verification accepted it and rejected a tampered copy.
