@@ -61,4 +61,5 @@ jobs:
           name: release-build-log
           path: .build/release/build.log
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 7

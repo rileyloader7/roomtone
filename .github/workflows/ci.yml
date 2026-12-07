@@ -62,4 +62,5 @@ jobs:
             .build/*.log
             .build/TestResults.xcresult
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 7

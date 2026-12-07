@@ -165,7 +165,7 @@ struct RoomtonePopover: View {
     }
     private var settings: some View {
         Menu {
-            Toggle("Launch at Login", isOn: Binding(get: { store.launchAtLogin }, set: store.setLaunchAtLogin))
+            Toggle("Launch at Login", isOn: Binding(get: { store.launchAtLogin }, set: { store.setLaunchAtLogin($0) }))
             if store.loginNeedsApproval { Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() } }
             Toggle("Remember Last Selected Room", isOn: $store.rememberRoom)
             Divider()
@@ -176,9 +176,9 @@ struct RoomtonePopover: View {
             }
             Divider()
             if updates.isConfigured {
-                Button("Check for Updates…", action: updates.checkForUpdates).disabled(!updates.canCheckForUpdates)
-                Toggle("Check for Updates Automatically", isOn: Binding(get: { updates.automaticallyChecksForUpdates }, set: updates.setAutomaticallyChecks))
-                Toggle("Install Updates Automatically", isOn: Binding(get: { updates.automaticallyDownloadsUpdates }, set: updates.setAutomaticallyInstalls))
+                Button("Check for Updates…") { updates.checkForUpdates() }.disabled(!updates.canCheckForUpdates)
+                Toggle("Check for Updates Automatically", isOn: Binding(get: { updates.automaticallyChecksForUpdates }, set: { updates.setAutomaticallyChecks($0) }))
+                Toggle("Install Updates Automatically", isOn: Binding(get: { updates.automaticallyDownloadsUpdates }, set: { updates.setAutomaticallyInstalls($0) }))
                     .disabled(!updates.automaticallyChecksForUpdates)
                 Divider()
             }
@@ -215,7 +215,7 @@ struct GroupVolumeView: View {
                 Image(systemName: store.playback.muted ? "speaker.slash.fill" : "speaker.wave.1.fill").frame(width: 20, height: 24)
             }.buttonStyle(.plain).accessibilityLabel(store.playback.muted ? "Unmute group" : "Mute group")
                 .help(store.playback.muted ? "Unmute" : "Mute")
-            Slider(value: Binding(get: { Double(store.playback.volume) }, set: store.setGroupVolume), in: 0...100, onEditingChanged: store.groupVolumeEditing)
+            Slider(value: Binding(get: { Double(store.playback.volume) }, set: { store.setGroupVolume($0) }), in: 0...100, onEditingChanged: { store.groupVolumeEditing($0) })
                 .accessibilityLabel("Group volume").accessibilityValue("\(store.playback.volume) percent")
             Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary).accessibilityHidden(true)
         }.disabled(!store.isConnected || store.isBusy || !store.playback.volumeChangeable)
