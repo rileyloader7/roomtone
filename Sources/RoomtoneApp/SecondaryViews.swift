@@ -15,7 +15,7 @@ struct GroupView: View {
                 Text("Group volume").font(.caption).foregroundStyle(.secondary)
             }
             GroupVolumeView(store: store)
-            Text("Moves the current group together, keeping each room’s relative level.").font(.caption).foregroundStyle(.secondary)
+            Text("Adjusts every room in the current group using Sonos’s group controls.").font(.caption).foregroundStyle(.secondary)
             Divider()
             ScrollView {
                 VStack(spacing: 14) {

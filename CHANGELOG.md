@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fixed rapid group-volume drags reusing an earlier snapshot or overwriting the previous drag’s final value. Each drag now completes in order before the next snapshot.
+- Kept a failed group-volume gesture from dropping a later drag’s queued input.
+- Added a stateful Debug mock and regression tests for clipping within one drag, starting a new drag after clipping, overlapping writes, failure recovery and inputs without drag callbacks.
+- Clarified that Sonos controls per-room balancing and exact volume recovery at limits is not guaranteed. Mock results do not certify physical-speaker behavior.
+
 ## 0.3.0 — 2026-12-08
 
 - Polished the sleep timer with native duration choices, a stable countdown, custom minutes, and clearer whole-group behavior.

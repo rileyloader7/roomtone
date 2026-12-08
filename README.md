@@ -20,12 +20,14 @@ macOS 14+ · Apple silicon & Intel · Free forever · [MIT licensed](LICENSE)
 
 ## A little less reaching for your phone
 
-- **All your rooms, together.** The top slider controls the whole playback group and keeps each room’s relative volume. Fine-tune individual rooms in Group Speakers.
+- **All your rooms, together.** The top slider controls the whole playback group using Sonos’s group-volume controls. Fine-tune individual rooms in Group Speakers.
 - **Now Playing at a glance.** Artwork, track details and source-aware playback controls, in light or dark mode.
 - **Make it feel like your Mac.** Optional keyboard shortcuts and media keys, favorite rooms, custom ordering and saved groups.
 - **Wind down.** Set a sleep timer for the whole group. It keeps running on Sonos while your Mac sleeps.
 - **Keep it on your desktop.** An optional small or medium widget shows Now Playing and playback controls. macOS manages its refresh schedule.
 - **Use your own shortcuts.** Combine Roomtone actions in Apple Shortcuts, then ask Siri to run your named shortcut.
+
+Group-volume balance can change at volume limits. A new drag starts from the current room levels, so returning the slider is not an undo of an earlier drag. [Group-volume behavior and mock test results](Documentation/GroupVolume.md).
 
 No Roomtone account, subscription, analytics or cloud backend. Features are individually configurable. Signed, notarized downloads include automatic update checks through Sparkle; automatic installation is optional.
 

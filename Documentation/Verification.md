@@ -10,6 +10,14 @@ The published 0.3.0 ZIP was independently downloaded and checked on the developm
 
 The downloaded archive was independently verified again on the development Mac. The Applications copy already reported 0.2.1 (2001); all 64 regular bundle files and framework symlinks matched the published app, and signature/Gatekeeper checks passed. The assistant did not replace or launch that installed copy, invoke a speaker action, or deliberately exercise a live update installation. The observed installed version is not a controlled Sparkle A-to-B test.
 
+## Unreleased group-volume checks
+
+On 8 December 2026, **67 Swift tests across 10 suites** passed in both Swift Package Manager and the Xcode Debug test action. The app and widget compiled without launching the application. All speaker-related tests used fixtures or mocks; no physical speakers were contacted.
+
+Six new tests exercise the production group-volume queue with the Debug mock provider. They cover returning within one continuous drag, releasing at the cap and starting a new drag, rapid re-grabbing during an in-flight write, preserving the previous drag's final pending value, an older write failing while a newer drag is queued, and input without drag callbacks. Three timing tests failed against the extracted previous implementation and passed after the queue fix.
+
+The mock scales snapshotted levels proportionally, rounds and clamps each room independently. It is deliberately not a Sonos firmware emulator. The [documented 20/60 test outcomes](GroupVolume.md) describe that model only. Exact clipping and balance recovery on physical speakers remain unverified. This source change is on `main`; it is not included in the published 0.3.0 binary.
+
 ## 0.3.0 checks
 
 On 8 December 2026, **61 Swift tests across 9 suites** passed in both Swift Package Manager and Xcode. **11 Python release-tool tests** passed. Debug and universal Release builds include the native WidgetKit extension; artifact checks confirm both architectures, matching versions/shared-container identifiers, six Shortcuts actions, and hidden widget playback intents in both targets. No intent was executed.
@@ -72,7 +80,7 @@ Physical Sonos testing was **not performed** in this session. The following requ
 | SSDP on Wi-Fi/Ethernet | Launch the signed app, allow Local Network access, compare discovered rooms/models with Sonos. Repeat with each network interface. |
 | Manual fallback | Enter one speaker’s IP; the full household appears. Restart Roomtone to verify the saved endpoint. |
 | Bonded system | Check a soundbar with surrounds/Sub and a stereo pair. Only independent rooms are selectable. |
-| Master volume | Set two grouped rooms to different levels, drag the master slider, compare with Sonos. Relative levels should follow Sonos group-volume behavior and the final slider value must settle correctly. |
+| Master volume | Compare grouped room levels and the displayed aggregate with Sonos. Separately record returning within one drag versus releasing and starting another drag after a room reaches its volume limit. A new drag uses current levels; exact recovery of the original balance is not guaranteed. See [mock results](GroupVolume.md). |
 | Individual volume/mute | Adjust each room, mute/unmute the group, verify actual sound and official-app state. |
 | Playback | Start Spotify or Sonos music. Test play/pause, previous, and next from a non-coordinator room. Confirm commands affect the existing session. |
 | Metadata/artwork | Change tracks externally, test Unicode text, radio, no metadata, and unavailable artwork. |

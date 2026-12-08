@@ -60,7 +60,7 @@ Discovery runs at startup and periodically, with network-path and sleep/wake rec
 
 GENA subscriptions cover transport, group rendering, selected-room rendering, topology, and device properties. Roomtone hosts a small local callback listener, renews subscriptions, and unsubscribes when changing targets. Events trigger coalesced reads. Polling remains active as a fallback: roughly every 2 seconds with the popover open and every 8 seconds in the background. Topology is refreshed periodically and after grouping; discovery runs about once a minute. These are target intervals plus request time, not hard real-time guarantees.
 
-Volume updates are optimistic in the UI, serialized, and throttled to at most one write per 120 ms plus network latency. Intermediate values are coalesced; the final value is sent. Group changes use `SnapshotGroupVolume` followed by `SetGroupVolume`, preserving Sonos’s own relative-volume behavior. Failed writes show a dismissible message, and subsequent reads reconcile the displayed value.
+Volume updates are optimistic in the UI, serialized, and throttled to at most one write per 120 ms plus network latency. Intermediate values are coalesced within each drag; its final value is sent before the next drag takes a snapshot. Group changes use `SnapshotGroupVolume` followed by `SetGroupVolume`, leaving per-room balancing to Sonos. A continuous drag retains one snapshot even across pauses; a new drag snapshots the current levels. Exact balance recovery at volume limits is not guaranteed. See [group-volume behavior and mock test results](GroupVolume.md). Failed writes show a dismissible message, and subsequent reads reconcile the displayed value.
 
 ## Network permissions and troubleshooting
 
@@ -93,7 +93,7 @@ Run **⌘U** in the Roomtone Xcode scheme, or:
 swift test
 ```
 
-The package test suite uses real parsers, command construction, group planning, and the production `SonosClient` with a simulated HTTP transport. It does not require or change a Sonos system. The test target is also included in the shared Xcode scheme. Release tooling tests run with `python3 -m unittest discover -s Scripts/tests -v`. GitHub Actions runs these checks and builds both Mac architectures for pull requests and pushes to `main`.
+The package test suite uses real parsers, command construction, group planning, and the production `SonosClient` with a simulated HTTP transport. Debug tests also exercise the production `GroupVolumeWriter` against a stateful `MockSonosProvider`, including clipping and overlapping drag lifetimes. It does not require or change a Sonos system. The test target is also included in the shared Xcode scheme. Release tooling tests run with `python3 -m unittest discover -s Scripts/tests -v`. GitHub Actions runs these checks and builds both Mac architectures for pull requests and pushes to `main`.
 
 See [verification results](Verification.md) for executed checks and the separate physical-hardware checklist. Passing these tests is not a claim that every Sonos model or firmware has been hardware-certified.
 
@@ -108,9 +108,11 @@ See [verification results](Verification.md) for executed checks and the separate
 | `Sources/RoomtoneCore/SonosClient.swift` | Real Sonos service operations and discovery |
 | `Sources/RoomtoneCore/Grouping.swift` | Coordinator-aware, testable group plans |
 | `Sources/RoomtoneCore/Events.swift` | Local event server, subscriptions, renewal, validation |
-| `Sources/RoomtoneCore/LatestValueWriter.swift` | Ordered, coalescing slider writes |
+| `Sources/RoomtoneCore/LatestValueWriter.swift` | Ordered, coalescing individual-volume and audio writes |
+| `Sources/RoomtoneCore/GroupVolumeWriter.swift` | Serialized group gestures with one snapshot per drag |
+| `Sources/RoomtoneCore/MockSonosProvider.swift` | Debug-only stateful provider for previews and regression tests |
 | `Sources/RoomtoneApp/RoomtoneStore.swift` | Main-actor observable state and recovery |
-| `Sources/RoomtoneApp/` | SwiftUI scenes, popover pages, artwork cache, Debug mock provider |
+| `Sources/RoomtoneApp/` | SwiftUI scenes, popover pages, artwork cache, preview setup |
 | `Tests/RoomtoneCoreTests/` | Automated protocol and concurrency checks |
 | `Configuration/` | Info.plist and app sandbox entitlements |
 | `Resources/` | App icon asset catalog; menu bar and interface use SF Symbols |

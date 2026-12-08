@@ -102,7 +102,7 @@ struct ControlPlaybackIntent: AppIntent {
 
 struct SetGroupVolumeIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Sonos Group Volume"
-    static let description = IntentDescription("Set group volume from 0 to 100, preserving the relative room volumes. Leave Room empty to use the selected room.")
+    static let description = IntentDescription("Set the whole group’s volume from 0 to 100 using Sonos’s group controls. Leave Room empty to use the selected room.")
     static let openAppWhenRun = false
     @Parameter(title: "Volume", inclusiveRange: (0, 100)) var volume: Int
     @Parameter(title: "Room") var room: SonosRoomEntity?

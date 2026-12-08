@@ -50,7 +50,8 @@ import RoomtoneCore
     @ObservationIgnored private var volumeRevision: UInt64 = 0
     @ObservationIgnored private var selectionRevision: UInt64 = 0
     @ObservationIgnored private var writers: [String: LatestValueWriter] = [:]
-    @ObservationIgnored private var groupGesture: GroupVolumeGesture?
+    @ObservationIgnored private var groupVolumeWriters: [String: GroupVolumeWriter] = [:]
+    @ObservationIgnored private var activeGroupWriter: GroupVolumeWriter?
     @ObservationIgnored private var groupEditing = false
     @ObservationIgnored private var mutePending = false
 
@@ -70,7 +71,7 @@ import RoomtoneCore
         guard let room = selectedRoom else { return "Roomtone" }
         return currentMembers.count > 1 ? "\(room.name) + \(currentMembers.count - 1)" : room.name
     }
-    var hasPendingWrites: Bool { writers.values.contains { $0.isBusy } }
+    var hasPendingWrites: Bool { writers.values.contains { $0.isBusy } || groupVolumeWriters.values.contains { $0.isBusy } }
     private var manualHosts: [String] { defaults.stringArray(forKey: "manualHosts") ?? [] }
 
     private func cacheRooms() {
@@ -156,7 +157,7 @@ import RoomtoneCore
     func select(_ room: Speaker) {
         guard !isBusy, selectedID != room.id else { return }
         selectedID = room.id; selectionRevision &+= 1; playback = Playback(); audio = AudioSettings()
-        groupGesture = nil; groupEditing = false; isConnected = false; eventSignature = ""
+        endGroupVolumeGesture(); isConnected = false; eventSignature = ""
         resetTimer()
         persistSelection()
         Task { await refresh() }
@@ -229,33 +230,53 @@ import RoomtoneCore
         }
     }
 
+    private func groupVolumeKey(_ coordinator: Speaker) -> String {
+        "\(coordinator.householdID)|\(coordinator.id)|\(coordinator.baseURL.absoluteString)"
+    }
+    private func groupVolumeWriter(for coordinator: Speaker) -> GroupVolumeWriter {
+        let key = groupVolumeKey(coordinator)
+        if let writer = groupVolumeWriters[key] { return writer }
+        let writer = GroupVolumeWriter(snapshot: { [provider] in
+            try await provider.snapshotGroupVolume(on: coordinator)
+        }, write: { [provider] value in
+            try await provider.setGroupVolume(value, on: coordinator)
+        }, onError: { [weak self] error in self?.errorMessage = error.localizedDescription })
+        groupVolumeWriters[key] = writer
+        return writer
+    }
+    private func endGroupVolumeGesture() {
+        activeGroupWriter?.end()
+        activeGroupWriter = nil; groupEditing = false
+    }
+    private func finishVolumeWrites() async {
+        endGroupVolumeGesture()
+        for writer in groupVolumeWriters.values { writer.end(); await writer.finish() }
+        for writer in writers.values { await writer.finish() }
+    }
     func groupVolumeEditing(_ editing: Bool) {
-        groupEditing = editing
-        if editing { groupGesture = nil }
-        else {
-            Task {
-                let writer = coordinator.flatMap { writers["group:\($0.id)"] }
-                await writer?.finish()
-                if !groupEditing { groupGesture = nil }
-                await refresh()
-            }
+        if editing {
+            guard !isBusy, let coordinator else { return }
+            endGroupVolumeGesture()
+            let writer = groupVolumeWriter(for: coordinator)
+            activeGroupWriter = writer; groupEditing = true
+            writer.begin()
+        } else {
+            let writer = activeGroupWriter ?? coordinator.flatMap { groupVolumeWriters[groupVolumeKey($0)] }
+            writer?.end()
+            activeGroupWriter = nil; groupEditing = false
+            // Capture this lane before suspending. Completing an older drag must
+            // never clear the session of a newer drag.
+            Task { await writer?.finish(); await refresh() }
         }
     }
     func setGroupVolume(_ value: Double) {
         guard isConnected, !isBusy, let coordinator else { return }
         let level = Int(value.rounded()); playback.volume = level; volumeRevision &+= 1
-        let key = "group:\(coordinator.id)"
-        if groupGesture == nil { groupGesture = GroupVolumeGesture(provider: provider, coordinator: coordinator) }
-        let gesture = groupGesture!
-        if writers[key]?.isBusy != true {
-            writers[key] = LatestValueWriter(write: { value in try await gesture.set(value) }, onError: { [weak self] error in
-                self?.errorMessage = error.localizedDescription
-            }, onIdle: { [weak self] in
-                guard let self else { return }
-                if !groupEditing { groupGesture = nil }
-            })
+        let writer = groupVolumeWriter(for: coordinator)
+        if groupEditing && activeGroupWriter !== writer {
+            activeGroupWriter?.end(); activeGroupWriter = writer; writer.begin()
         }
-        writers[key]?.submit(level)
+        writer.submit(level)
     }
     func setRoomVolume(_ value: Double, room: Speaker) {
         guard !isBusy, room.isReachable else { return }
@@ -285,8 +306,7 @@ import RoomtoneCore
         isBusy = true
         var succeeded = false
         do {
-            for writer in writers.values { await writer.finish() }
-            groupGesture = nil
+            await finishVolumeWrites()
             try await provider.regroup(household: household, anchor: anchor, memberIDs: memberIDs)
             if !memberIDs.contains(anchor.id) { selectedID = memberIDs.sorted().first; selectionRevision &+= 1 }
             succeeded = true
@@ -407,8 +427,7 @@ import RoomtoneCore
     private func prepareControl() async throws {
         // Let any read already in flight finish before resolving fresh endpoints.
         while refreshing || isDiscovering || mutePending { try await Task.sleep(for: .milliseconds(30)) }
-        for writer in writers.values { await writer.finish() }
-        groupGesture = nil; groupEditing = false
+        await finishVolumeWrites()
         if household.rooms.isEmpty { household = try await provider.discover(manualHosts: manualHosts); reconcileSelection() }
         else { household = try await provider.refreshTopology(from: household) }
         lastTopology = Date()
@@ -448,16 +467,5 @@ import RoomtoneCore
             else { sleepDeadline = nil }
             lastTimer = Date()
         } catch { if reportErrors { errorMessage = error.localizedDescription } }
-    }
-}
-
-private actor GroupVolumeGesture {
-    let provider: any SonosProvider
-    let coordinator: Speaker
-    var snapped = false
-    init(provider: any SonosProvider, coordinator: Speaker) { self.provider = provider; self.coordinator = coordinator }
-    func set(_ value: Int) async throws {
-        if !snapped { try await provider.snapshotGroupVolume(on: coordinator); snapped = true }
-        try await provider.setGroupVolume(value, on: coordinator)
     }
 }

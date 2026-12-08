@@ -292,7 +292,7 @@ struct GroupVolumeView: View {
             Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary).accessibilityHidden(true)
             Text("\(store.playback.volume)%").font(.caption).monospacedDigit().foregroundStyle(.secondary).frame(width: 32, alignment: .trailing)
         }.disabled(!store.isConnected || store.isBusy || !store.playback.volumeChangeable)
-            .help(store.currentMembers.count > 1 ? "Changes every room in the current group, keeping their relative volume levels." : "Changes this room’s volume.")
+            .help(store.currentMembers.count > 1 ? "Changes every room in the current group using Sonos’s group controls. Volume limits can change the balance." : "Changes this room’s volume.")
     }
 }
 
